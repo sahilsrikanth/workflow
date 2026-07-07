@@ -1,0 +1,3501 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Call Center Speaker Identity Graph</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+      --font: Lato, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body[data-theme="dark"] {
+      --bg-page: #0f1117;
+      --bg-surface: #171b26;
+      --bg-card: #202635;
+      --bg-card-2: #242b3c;
+      --bg-node: #1b2130;
+      --bg-node-hover: #222a3b;
+      --bg-elevated: #283146;
+      --border: #344058;
+      --border-strong: #4b5874;
+      --text-primary: #f4f7fb;
+      --text-secondary: #a2adbf;
+      --text-muted: #6e7b91;
+      --brand: #3b9dd4;
+      --brand-strong: #58b8ec;
+      --live: #36adef;
+      --postcall: #32d583;
+      --asr: #fdb022;
+      --review: #f97066;
+      --purple: #b692f6;
+      --edge: #7c8ba6;
+      --edge-live: #36adef;
+      --edge-postcall: #32d583;
+      --edge-asr: #fdb022;
+      --edge-review: #f97066;
+      --label-bg: #111722;
+      --button-bg: #202635;
+      --button-bg-hover: #283146;
+    }
+
+    body[data-theme="light"] {
+      --bg-page: #f5f7fb;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-2: #f1f5f9;
+      --bg-node: #ffffff;
+      --bg-node-hover: #f8fafc;
+      --bg-elevated: #eef4fb;
+      --border: #d5deeb;
+      --border-strong: #9aa8bc;
+      --text-primary: #152033;
+      --text-secondary: #4f5f76;
+      --text-muted: #7a8798;
+      --brand: #1d78a8;
+      --brand-strong: #155c82;
+      --live: #0677b7;
+      --postcall: #0c8f58;
+      --asr: #b65d00;
+      --review: #c0362c;
+      --purple: #7558c8;
+      --edge: #64748b;
+      --edge-live: #0677b7;
+      --edge-postcall: #0c8f58;
+      --edge-asr: #b65d00;
+      --edge-review: #c0362c;
+      --label-bg: #ffffff;
+      --button-bg: #ffffff;
+      --button-bg-hover: #eef4fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      height: 100%;
+      background: var(--bg-page);
+    }
+
+    body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      color: var(--text-primary);
+      background: var(--bg-page);
+      font-family: var(--font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .page {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .eyebrow {
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      line-height: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .muted {
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      line-height: 1.25rem;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 40px;
+      padding: 2px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--button-bg);
+    }
+
+    .control-group.hidden {
+      display: none;
+    }
+
+    .animation-speed-control {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .flow-control {
+      transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .flow-control.mode-live {
+      border-color: color-mix(in srgb, var(--live) 64%, var(--border));
+      background: color-mix(in srgb, var(--live) 16%, var(--button-bg));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--live) 22%, transparent);
+    }
+
+    .flow-control.mode-postcall {
+      border-color: color-mix(in srgb, var(--postcall) 64%, var(--border));
+      background: color-mix(in srgb, var(--postcall) 16%, var(--button-bg));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--postcall) 22%, transparent);
+    }
+
+    .flow-control.mode-animated-live {
+      border-color: color-mix(in srgb, var(--live) 78%, var(--border));
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--live) 22%, transparent), transparent 64%),
+        var(--button-bg);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--live) 32%, transparent);
+    }
+
+    .flow-control.mode-animated-postcall {
+      border-color: color-mix(in srgb, var(--postcall) 78%, var(--border));
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--postcall) 22%, transparent), transparent 64%),
+        var(--button-bg);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--postcall) 32%, transparent);
+    }
+
+    .flow-control.mode-live .control-label,
+    .flow-control.mode-live .select,
+    .flow-control.mode-animated-live .control-label,
+    .flow-control.mode-animated-live .select {
+      color: var(--live);
+    }
+
+    .flow-control.mode-postcall .control-label,
+    .flow-control.mode-postcall .select,
+    .flow-control.mode-animated-postcall .control-label,
+    .flow-control.mode-animated-postcall .select {
+      color: var(--postcall);
+    }
+
+    .control-label {
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      line-height: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .select {
+      min-height: 28px;
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 0.86rem;
+      line-height: 1.1rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .select option {
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
+    .select:disabled,
+    .button:disabled {
+      opacity: 0.55;
+      pointer-events: none;
+      cursor: not-allowed;
+    }
+
+    .button {
+      min-height: 40px;
+      border: 1px solid color-mix(in srgb, var(--border) 86%, var(--text-muted));
+      border-radius: var(--radius-md);
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--bg-elevated) 34%, transparent), transparent 64%),
+        var(--button-bg);
+      color: var(--text-primary);
+      padding: 9px 15px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      line-height: 1.1rem;
+      font-weight: 800;
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent),
+        0 8px 18px rgba(0, 0, 0, 0.12);
+      transition:
+        transform 140ms ease,
+        border-color 140ms ease,
+        background-color 140ms ease,
+        box-shadow 140ms ease,
+        color 140ms ease;
+      user-select: none;
+    }
+
+    .button.compact {
+      width: 40px;
+      min-width: 40px;
+      padding: 9px 0;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .zoom-readout {
+      min-width: 48px;
+      color: var(--text-primary);
+      text-align: center;
+      font-size: 0.86rem;
+      line-height: 1.1rem;
+      font-weight: 800;
+    }
+
+    .button:hover,
+    .button:focus-visible {
+      border-color: var(--border-strong);
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--bg-elevated) 50%, transparent), transparent 64%),
+        var(--button-bg-hover);
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent),
+        0 10px 24px rgba(0, 0, 0, 0.18);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .button:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--brand-strong) 72%, transparent);
+      outline-offset: 2px;
+    }
+
+    .button:active {
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.18),
+        0 4px 12px rgba(0, 0, 0, 0.14);
+      transform: translateY(0);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-3);
+    }
+
+    .legend-list {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      line-height: 1rem;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--edge);
+    }
+
+    .dot.live {
+      background: var(--live);
+    }
+
+    .dot.postcall {
+      background: var(--postcall);
+    }
+
+    .dot.asr {
+      background: var(--asr);
+    }
+
+    .dot.review {
+      background: var(--review);
+    }
+
+    .graph-shell {
+      width: 100vw;
+      height: 100vh;
+      border: 0;
+      border-radius: 0;
+      background: var(--bg-surface);
+      box-shadow: none;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .graph-toolbar {
+      position: absolute;
+      z-index: 10;
+      top: var(--space-3);
+      left: var(--space-3);
+      right: var(--space-3);
+      display: grid;
+      grid-template-columns: minmax(210px, 0.85fr) minmax(480px, 1.65fr) auto;
+      grid-template-areas:
+        "brand controls actions"
+        "legend controls actions";
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
+      padding: 10px var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: color-mix(in srgb, var(--bg-card) 94%, transparent);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .toolbar-brand {
+      grid-area: brand;
+      min-width: 0;
+    }
+
+    .toolbar-brand .eyebrow {
+      margin-bottom: 2px;
+    }
+
+    .graph-toolbar h2 {
+      color: var(--text-primary);
+      font-size: 1.02rem;
+      line-height: 1.25rem;
+      font-weight: 800;
+    }
+
+    .toolbar-subtitle {
+      margin-top: 2px;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      line-height: 1rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar-controls {
+      grid-area: controls;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .toolbar-actions {
+      grid-area: actions;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .toolbar-legend {
+      grid-area: legend;
+      margin: 0;
+    }
+
+    .graph-viewport {
+      width: 100vw;
+      height: 100vh;
+      min-height: 0;
+      overflow: auto;
+      position: relative;
+      background:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px),
+        var(--bg-surface);
+      background-size: 40px 40px;
+      background-position: -1px -1px;
+    }
+
+    .graph-space {
+      position: relative;
+      width: 2400px;
+      height: 1600px;
+      min-width: 100%;
+      min-height: 100%;
+    }
+
+    .graph-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 2400px;
+      height: 1600px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .edges {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke: var(--edge);
+      stroke-width: 2.4;
+      opacity: 0.88;
+    }
+
+    .edge-path.live {
+      stroke: var(--edge-live);
+    }
+
+    .edge-path.postcall {
+      stroke: var(--edge-postcall);
+    }
+
+    .edge-path.asr {
+      stroke: var(--edge-asr);
+    }
+
+    .edge-path.review {
+      stroke: var(--edge-review);
+      stroke-dasharray: 7 6;
+    }
+
+    .edge-label {
+      fill: var(--text-primary);
+      stroke: var(--label-bg);
+      stroke-width: 5;
+      paint-order: stroke;
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .animated-drawn {
+      pointer-events: none;
+    }
+
+    .animation-panel {
+      fill: color-mix(in srgb, var(--bg-node) 90%, transparent);
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+
+    .animation-panel-title,
+    .animation-stage-text,
+    .animation-note {
+      fill: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .animation-stage {
+      fill: color-mix(in srgb, var(--bg-card) 94%, transparent);
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+
+    .animation-stage-text {
+      fill: var(--text-primary);
+      font-size: 15px;
+    }
+
+    .animation-chip-text {
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .animation-bar-shell {
+      fill: color-mix(in srgb, var(--bg-page) 72%, transparent);
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+
+    .animation-wave {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 3;
+    }
+
+    .animation-vector {
+      stroke-width: 0;
+    }
+
+    .node {
+      position: absolute;
+      width: 230px;
+      min-height: 138px;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--edge);
+      border-radius: var(--radius-lg);
+      background: var(--bg-node);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22);
+      padding: var(--space-3);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .node:hover,
+    .node:focus-visible {
+      background: var(--bg-node-hover);
+      border-color: var(--border-strong);
+      outline: none;
+    }
+
+    .node.dragging {
+      cursor: grabbing;
+      z-index: 5;
+      border-color: var(--brand-strong);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+    }
+
+    .node.live {
+      border-top-color: var(--live);
+    }
+
+    .node.postcall {
+      border-top-color: var(--postcall);
+    }
+
+    .node.asr {
+      border-top-color: var(--asr);
+    }
+
+    .node.review {
+      border-top-color: var(--review);
+    }
+
+    .node.store {
+      border-top-color: var(--purple);
+    }
+
+    .node.hidden {
+      display: none;
+    }
+
+    .tooling-footer {
+      position: absolute;
+      z-index: 9;
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: var(--space-3);
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      gap: var(--space-3);
+      align-items: stretch;
+      padding: var(--space-3);
+      border: 1px solid var(--border, #2E3347);
+      border-radius: var(--radius-lg, 8px);
+      background: color-mix(in srgb, var(--bg-card, #232839) 94%, transparent);
+      box-shadow: var(--shadow, 0 18px 50px rgba(0, 0, 0, 0.28));
+      backdrop-filter: blur(10px);
+    }
+
+    .tooling-title {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-1);
+      min-width: 0;
+    }
+
+    .tooling-title h2 {
+      color: var(--text-primary, #F0F4F8);
+      font-size: 0.95rem;
+      line-height: 1.25rem;
+      font-weight: 800;
+    }
+
+    .tooling-title p {
+      color: var(--text-secondary, #8B95A6);
+      font-size: 0.72rem;
+      line-height: 1rem;
+    }
+
+    .tooling-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(150px, 1fr));
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .tooling-card {
+      min-height: 76px;
+      padding: var(--space-2);
+      border: 1px solid var(--border, #2E3347);
+      border-radius: var(--radius-md, 6px);
+      background: color-mix(in srgb, var(--bg-node, #1A1F2E) 88%, transparent);
+      overflow: hidden;
+    }
+
+    .tooling-card b {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--text-primary, #F0F4F8);
+      font-size: 0.75rem;
+      line-height: 1rem;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tooling-card span {
+      display: -webkit-box;
+      color: var(--text-secondary, #8B95A6);
+      font-size: 0.7rem;
+      line-height: 0.98rem;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tooling-card.embedding {
+      border-color: color-mix(in srgb, var(--live, #36ADEF) 36%, var(--border, #2E3347));
+    }
+
+    .tooling-card.diarization {
+      border-color: color-mix(in srgb, var(--postcall, #32D583) 36%, var(--border, #2E3347));
+    }
+
+    .tooling-card.asr {
+      border-color: color-mix(in srgb, var(--asr, #FDB022) 42%, var(--border, #2E3347));
+    }
+
+    .tooling-card.storage {
+      border-color: color-mix(in srgb, var(--purple, #B692F6) 42%, var(--border, #2E3347));
+    }
+
+    .modal-overlay {
+      position: absolute;
+      z-index: 30;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-5);
+      background: rgba(5, 8, 13, 0.58);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .workflow-modal {
+      width: min(1180px, calc(100vw - 48px));
+      max-height: calc(100vh - 48px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg-card-2) 82%, var(--bg-card));
+    }
+
+    .modal-head h2 {
+      color: var(--text-primary);
+      font-size: 1.08rem;
+      line-height: 1.4rem;
+      font-weight: 800;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .modal-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--button-bg);
+    }
+
+    .workflow-tab {
+      min-height: 30px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      line-height: 1rem;
+      font-weight: 800;
+    }
+
+    .workflow-tab:hover,
+    .workflow-tab:focus-visible {
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .workflow-tab.active[data-workflow-svg="live"] {
+      border-color: color-mix(in srgb, var(--live) 64%, var(--border));
+      background: color-mix(in srgb, var(--live) 15%, var(--button-bg));
+      color: var(--live);
+    }
+
+    .workflow-tab.active[data-workflow-svg="postcall"] {
+      border-color: color-mix(in srgb, var(--postcall) 64%, var(--border));
+      background: color-mix(in srgb, var(--postcall) 15%, var(--button-bg));
+      color: var(--postcall);
+    }
+
+    .workflow-stage {
+      min-height: 0;
+      padding: var(--space-4);
+      overflow: auto;
+      background:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px),
+        var(--bg-surface);
+      background-size: 34px 34px;
+      background-position: -1px -1px;
+    }
+
+    .workflow-video,
+    .workflow-svg {
+      display: none;
+      width: 100%;
+      min-width: 920px;
+      height: auto;
+      color: var(--text-primary);
+    }
+
+    .workflow-video {
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--bg-page);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .workflow-video.active,
+    .workflow-svg.active {
+      display: block;
+    }
+
+    .wf-node {
+      fill: var(--bg-node);
+      stroke: var(--border);
+      stroke-width: 1.5;
+      rx: 8;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.2));
+      animation: wfPulse 4.8s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .wf-node.live {
+      stroke: var(--live);
+    }
+
+    .wf-node.postcall {
+      stroke: var(--postcall);
+    }
+
+    .wf-node.asr {
+      stroke: var(--asr);
+    }
+
+    .wf-node.review {
+      stroke: var(--review);
+    }
+
+    .wf-node.store {
+      stroke: var(--purple);
+    }
+
+    .wf-title {
+      fill: var(--text-primary);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .wf-caption {
+      fill: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .wf-small {
+      fill: var(--text-muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .wf-edge {
+      fill: none;
+      stroke: var(--edge);
+      stroke-width: 2.2;
+      opacity: 0.62;
+    }
+
+    .wf-edge.live {
+      stroke: var(--edge-live);
+    }
+
+    .wf-edge.postcall {
+      stroke: var(--edge-postcall);
+    }
+
+    .wf-edge.asr {
+      stroke: var(--edge-asr);
+    }
+
+    .wf-edge.review {
+      stroke: var(--edge-review);
+      stroke-dasharray: 8 7;
+    }
+
+    .wf-flow {
+      fill: none;
+      stroke: var(--brand-strong);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 28 260;
+      opacity: 0.9;
+      animation: wfTravel 3.2s linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .wf-flow.live {
+      stroke: var(--edge-live);
+    }
+
+    .wf-flow.postcall {
+      stroke: var(--edge-postcall);
+    }
+
+    .wf-flow.asr {
+      stroke: var(--edge-asr);
+    }
+
+    .wf-flow.review {
+      stroke: var(--edge-review);
+    }
+
+    .wf-motion-dot {
+      fill: var(--brand-strong);
+      stroke: var(--label-bg);
+      stroke-width: 2;
+      opacity: 0.94;
+    }
+
+    .wf-motion-dot.live {
+      fill: var(--edge-live);
+    }
+
+    .wf-motion-dot.postcall {
+      fill: var(--edge-postcall);
+    }
+
+    .wf-motion-dot.asr {
+      fill: var(--edge-asr);
+    }
+
+    .wf-wave {
+      fill: none;
+      stroke: var(--edge-live);
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-dasharray: 18 18;
+      opacity: 0.62;
+      animation: wfWave 1.6s linear infinite;
+    }
+
+    .wf-wave.postcall {
+      stroke: var(--edge-postcall);
+    }
+
+    .wf-window-slice {
+      fill: color-mix(in srgb, var(--live) 22%, var(--bg-node));
+      stroke: var(--edge-live);
+      stroke-width: 1;
+      opacity: 0.82;
+      animation: wfWindowBlink 2.4s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .wf-window-slice.postcall {
+      fill: color-mix(in srgb, var(--postcall) 22%, var(--bg-node));
+      stroke: var(--edge-postcall);
+    }
+
+    .wf-vector-bar {
+      fill: var(--purple);
+      opacity: 0.84;
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: wfVectorBars 1.8s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .wf-db-ring {
+      fill: none;
+      stroke: var(--purple);
+      stroke-width: 2;
+      opacity: 0.75;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: wfRingPulse 2.6s ease-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .wf-score-shell {
+      fill: var(--bg-card-2);
+      stroke: var(--border);
+      stroke-width: 1;
+      rx: 5;
+    }
+
+    .wf-score-fill {
+      fill: var(--edge-live);
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: wfScoreFill 3s ease-in-out infinite;
+    }
+
+    .wf-score-fill.postcall {
+      fill: var(--edge-postcall);
+    }
+
+    .wf-result-pulse {
+      fill: none;
+      stroke: var(--edge-live);
+      stroke-width: 2.2;
+      opacity: 0.72;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: wfResultPulse 2.2s ease-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .wf-result-pulse.postcall {
+      stroke: var(--edge-postcall);
+    }
+
+    .wf-label {
+      fill: var(--text-primary);
+      stroke: var(--label-bg);
+      stroke-width: 4;
+      paint-order: stroke;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .wf-end {
+      fill: color-mix(in srgb, var(--postcall) 12%, var(--bg-node));
+      stroke: var(--postcall);
+      stroke-width: 2;
+      rx: 8;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.22));
+    }
+
+    .wf-end.live {
+      fill: color-mix(in srgb, var(--live) 12%, var(--bg-node));
+      stroke: var(--live);
+    }
+
+    @keyframes wfTravel {
+      from {
+        stroke-dashoffset: 290;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes wfWave {
+      from {
+        stroke-dashoffset: 0;
+      }
+      to {
+        stroke-dashoffset: -72;
+      }
+    }
+
+    @keyframes wfWindowBlink {
+      0%, 100% {
+        opacity: 0.38;
+      }
+      38%, 62% {
+        opacity: 0.96;
+      }
+    }
+
+    @keyframes wfVectorBars {
+      0%, 100% {
+        transform: scaleY(0.34);
+      }
+      45% {
+        transform: scaleY(1);
+      }
+    }
+
+    @keyframes wfRingPulse {
+      0% {
+        transform: scale(0.8);
+        opacity: 0.82;
+      }
+      72%, 100% {
+        transform: scale(1.32);
+        opacity: 0;
+      }
+    }
+
+    @keyframes wfScoreFill {
+      0%, 12% {
+        transform: scaleX(0.16);
+      }
+      58%, 100% {
+        transform: scaleX(0.86);
+      }
+    }
+
+    @keyframes wfResultPulse {
+      0% {
+        transform: scale(0.72);
+        opacity: 0.8;
+      }
+      72%, 100% {
+        transform: scale(1.26);
+        opacity: 0;
+      }
+    }
+
+    @keyframes wfPulse {
+      0%, 72%, 100% {
+        stroke-width: 1.5;
+      }
+      16% {
+        stroke-width: 3;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wf-node,
+      .wf-flow,
+      .wf-wave,
+      .wf-window-slice,
+      .wf-vector-bar,
+      .wf-db-ring,
+      .wf-score-fill,
+      .wf-result-pulse {
+        animation: none;
+      }
+
+      .wf-motion-dot {
+        display: none;
+      }
+    }
+
+    .node-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+
+    .node h3 {
+      color: var(--text-primary);
+      font-size: 0.98rem;
+      line-height: 1.25rem;
+      font-weight: 800;
+    }
+
+    .node-code {
+      flex: none;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      line-height: 1rem;
+      font-weight: 800;
+    }
+
+    .node p {
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      line-height: 1.12rem;
+    }
+
+    .io {
+      display: grid;
+      gap: 5px;
+      margin-top: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--border);
+    }
+
+    .io-row {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 6px;
+      font-size: 0.7rem;
+      line-height: 1rem;
+    }
+
+    .io-row b {
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    .io-row span {
+      color: var(--text-primary);
+      overflow-wrap: break-word;
+    }
+
+    @media (max-width: 1100px) {
+      .graph-toolbar {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "brand"
+          "controls"
+          "actions"
+          "legend";
+        align-items: flex-start;
+      }
+
+      .toolbar-controls,
+      .toolbar-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .graph-toolbar {
+        left: var(--space-2);
+        right: var(--space-2);
+        top: var(--space-2);
+        padding: var(--space-3);
+      }
+
+      .toolbar-controls,
+      .toolbar-actions {
+        justify-content: flex-start;
+      }
+
+      .tooling-footer {
+        left: var(--space-2);
+        right: var(--space-2);
+        bottom: var(--space-2);
+        grid-template-columns: 1fr;
+        max-height: 42vh;
+        overflow: auto;
+      }
+
+      .tooling-grid {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+      }
+
+      .modal-overlay {
+        padding: var(--space-2);
+      }
+
+      .workflow-modal {
+        width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+      }
+
+      .modal-head {
+        flex-direction: column;
+      }
+    }
+  </style>
+<style type="text/css" id="mytempCss">._8mqQwQ { display: none; } ._1TWLMK.icF5zO { opacity: 0.01; }</style></head>
+<body data-theme="light">
+  <main class="page">
+    <section class="graph-shell" aria-label="Draggable directed workflow graph">
+      <div class="graph-toolbar">
+        <div class="toolbar-brand">
+          <p class="eyebrow">Speaker identity</p>
+          <h2>Call-center workflow canvas</h2>
+          <p class="toolbar-subtitle">Drag nodes, compare flows, and run animated walkthroughs.</p>
+        </div>
+        <div class="toolbar-controls">
+          <label class="control-group flow-control mode-animated-postcall" id="workflowControl" for="workflowMode">
+            <span class="control-label">Flow</span>
+            <select class="select" id="workflowMode">
+              <option value="animatedLive" selected="">Animated live-call</option>
+              <option value="animatedPostcall">Animated post-call</option>
+            </select>
+          </label>
+          <div class="control-group" id="animationControls" aria-label="Animation controls">
+            <label class="animation-speed-control" for="animationSpeed">
+              <span class="control-label">Speed</span>
+              <select class="select" id="animationSpeed">
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1" selected="">1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="1.75">1.75x</option>
+                <option value="2">2x</option>
+                <option value="2.5">2.5x</option>
+                <option value="3">3x</option>
+                <option value="4">4x</option>
+              </select>
+            </label>
+            <button class="button" id="animationToggle" type="button" aria-pressed="true">Stop</button>
+            <button class="button" id="animationRestart" type="button" aria-label="Restart animation from zero seconds">0:00</button>
+          </div>
+          <div class="control-group" aria-label="Zoom controls">
+            <button class="button compact" id="zoomOut" type="button" aria-label="Zoom out">-</button>
+            <span class="zoom-readout" id="zoomReadout">50%</span>
+            <button class="button compact" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+            <button class="button" id="fitView" type="button" aria-label="Fit active workflow to view">Fit</button>
+          </div>
+        </div>
+        <div class="toolbar-actions">
+          <button class="button" id="downloadHtml" type="button">Download</button>
+          <button class="button" id="themeToggle" type="button">Dark theme</button>
+          <button class="button" id="resetLayout" type="button">Reset</button>
+        </div>
+        <div class="legend toolbar-legend">
+          <div class="legend-list" aria-label="Graph legend">
+            <span class="legend-item"><span class="dot live"></span>Live</span>
+            <span class="legend-item"><span class="dot postcall"></span>Post-call</span>
+            <span class="legend-item"><span class="dot asr"></span>ASR check</span>
+            <span class="legend-item"><span class="dot review"></span>Review or hold</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="graph-viewport" id="graphViewport">
+        <div class="graph-space" id="graphSpace" style="width: 2166.02px; height: 1346.5px;">
+        <div class="graph-canvas" id="graphCanvas" style="width: 4332.05px; height: 2693px; transform: scale(0.5);">
+          <svg class="edges" id="edgeLayer" aria-hidden="true">
+            <defs>
+              <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge)"></path>
+              </marker>
+              <marker id="arrow-live" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-live)"></path>
+              </marker>
+              <marker id="arrow-postcall" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-postcall)"></path>
+              </marker>
+              <marker id="arrow-asr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-asr)"></path>
+              </marker>
+              <marker id="arrow-review" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-review)"></path>
+              </marker>
+            </defs>
+          <path class="drawn edge-path postcall" d="M 830 778.0084890749556 C 990 778.0084890749556, 1137.48 931.6935109250444, 1297.48 931.6935109250444" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="1063.74" y="846.851" text-anchor="middle">completed audio</text><path class="drawn edge-path postcall" d="M 1527.48 892.090799031477 C 1597.02 892.090799031477, 1640.94 768.909200968523, 1710.48 768.909200968523" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="1618.9799999999998" y="822.5" text-anchor="middle">speaker turns</text><path class="drawn edge-path postcall" d="M 1938.2210714285713 783 C 1987.8517857142856 783, 2019.1975 889, 2068.8282142857142 889" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="2003.5246428571427" y="828" text-anchor="middle">candidate buffers</text><path class="drawn edge-path postcall" d="M 2285.48 1053.8346303501946 C 2393.4 1053.8346303501946, 2461.56 1257.1653696498054, 2569.48 1257.1653696498054" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="2427.48" y="1147.5" text-anchor="middle">candidate embedding</text><path class="drawn edge-path default" d="M 2704.914131736527 1749 C 2704.914131736527 1644, 2689.9440718562873 1554, 2689.9440718562873 1449" marker-end="url(#arrow-default)"></path><text class="drawn edge-label" x="2697.4291017964074" y="1591" text-anchor="middle">target + impostors</text><path class="drawn edge-path postcall" d="M 2569.48 1340.4556852886792 C 2409.48 1340.4556852886792, 1515.49 1350.5443147113208, 1355.49 1350.5443147113208" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="1962.485" y="1337.4999999999998" text-anchor="middle">rank + margin</text><path class="drawn edge-path postcall" d="M 1239.4621074380166 1451 C 1239.4621074380166 1553.55, 1236.4352479338843 1641.45, 1236.4352479338843 1744" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="1237.9486776859505" y="1589.5" text-anchor="middle">accepted evidence</text><path class="drawn edge-path review" d="M 1355.49 1402.4782020628631 C 1485.8262 1402.4782020628631, 1568.1438 1554.5217979371369, 1698.48 1554.5217979371369" marker-end="url(#arrow-review)"></path><text class="drawn edge-label" x="1526.9850000000001" y="1470.5" text-anchor="middle">mismatch or weak evidence</text><path class="drawn edge-path postcall" d="M 1350.49 1835.7610699326895 C 1510.49 1835.7610699326895, 1841.48 1837.2389300673105, 2001.48 1837.2389300673105" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="1675.9850000000001" y="1828.5000000000002" text-anchor="middle">quality-diverse evidence</text><path class="drawn edge-path postcall" d="M 2231.48 1838.0817875210791 C 2369.42 1838.0817875210791, 2456.54 1839.9182124789209, 2594.48 1839.9182124789209" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="2412.98" y="1831" text-anchor="middle">50-100/user active set</text><rect x="600" y="518" width="900" height="48" rx="8" class="animation-stage animated-drawn" fill="color-mix(in srgb, var(--bg-card) 94%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="616" y="548" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-stage-text animated-drawn" fill="var(--text-primary)">Scoring checks target rank and margin against nearest impostors</text><rect x="1280" y="538" width="184" height="8" rx="4" class="animation-bar-shell animated-drawn" fill="color-mix(in srgb, var(--bg-page) 72%, transparent)" stroke="var(--border)" stroke-width="1"></rect><rect x="1281" y="539" width="100.475375" height="6" rx="4" fill="var(--postcall)" stroke="none" class="animated-drawn"></rect><rect x="600" y="845.702" width="230" height="76" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="612" y="865.702" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Full recording</text><line x1="616" y1="889.702" x2="806" y2="889.702" stroke-linecap="round" stroke="var(--text-muted)" stroke-width="2" opacity="0.7" class="animated-drawn"></line><line x1="618" y1="884.702" x2="618" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="624.5" y1="882.702" x2="624.5" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="631" y1="880.702" x2="631" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="637.5" y1="878.702" x2="637.5" y2="900.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="644" y1="876.702" x2="644" y2="902.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="650.5" y1="884.702" x2="650.5" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="657" y1="882.702" x2="657" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="663.5" y1="880.702" x2="663.5" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="670" y1="878.702" x2="670" y2="900.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="676.5" y1="876.702" x2="676.5" y2="902.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="683" y1="884.702" x2="683" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="689.5" y1="882.702" x2="689.5" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="696" y1="880.702" x2="696" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="702.5" y1="878.702" x2="702.5" y2="900.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="709" y1="876.702" x2="709" y2="902.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="715.5" y1="884.702" x2="715.5" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="722" y1="882.702" x2="722" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="728.5" y1="880.702" x2="728.5" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="735" y1="878.702" x2="735" y2="900.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="741.5" y1="876.702" x2="741.5" y2="902.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="748" y1="884.702" x2="748" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="754.5" y1="882.702" x2="754.5" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="761" y1="880.702" x2="761" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="767.5" y1="878.702" x2="767.5" y2="900.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="774" y1="876.702" x2="774" y2="902.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="780.5" y1="884.702" x2="780.5" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="787" y1="882.702" x2="787" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="793.5" y1="880.702" x2="793.5" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><text x="616" y="911.702" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">target user confirmed by context</text><rect x="1297.48" y="1075" width="230" height="86" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="1309.48" y="1095" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Diarized turns</text><rect x="1313.48" y="1113" width="42" height="16" rx="4" fill="var(--live)" stroke="none" opacity="0.88" class="animated-drawn"></rect><text x="1334.48" y="1125" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--bg-page)" text-anchor="middle">A</text><rect x="1361.48" y="1113" width="34" height="16" rx="4" fill="var(--postcall)" stroke="none" opacity="0.88" class="animated-drawn"></rect><text x="1378.48" y="1125" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--bg-page)" text-anchor="middle">B</text><rect x="1401.48" y="1113" width="50" height="16" rx="4" fill="var(--live)" stroke="none" opacity="0.88" class="animated-drawn"></rect><text x="1426.48" y="1125" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--bg-page)" text-anchor="middle">A</text><rect x="1459.48" y="1113" width="24" height="16" rx="4" fill="var(--purple)" stroke="none" opacity="0.88" class="animated-drawn"></rect><text x="1471.48" y="1125" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--bg-page)" text-anchor="middle">C</text><rect x="1315.48" y="1135" width="60" height="18" rx="9" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--text-muted) 14%, var(--bg-node))" stroke="var(--text-muted)" stroke-width="1" opacity="0.8"></rect><text x="1345.48" y="1148" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--text-muted)" text-anchor="middle" opacity="0.8">silence</text><rect x="1383.48" y="1135" width="68" height="18" rx="9" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--review) 14%, var(--bg-node))" stroke="var(--review)" stroke-width="1" opacity="0.8"></rect><text x="1417.48" y="1148" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--review)" text-anchor="middle" opacity="0.8">overlap</text><rect x="1710.48" y="797" width="230" height="88" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="1722.48" y="817" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Candidate buffers</text><rect x="1726.48" y="833" width="38" height="24" rx="5" fill="color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" class="animated-drawn"></rect><text x="1745.48" y="849" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle">snr</text><rect x="1775.48" y="833" width="38" height="24" rx="5" fill="color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" class="animated-drawn"></rect><text x="1794.48" y="849" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle">dur</text><rect x="1824.48" y="833" width="38" height="24" rx="5" fill="color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" class="animated-drawn"></rect><text x="1843.48" y="849" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle">src</text><rect x="1873.48" y="833" width="38" height="24" rx="5" fill="color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" class="animated-drawn"></rect><text x="1892.48" y="849" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle">prov</text><rect x="1768.48" y="861" width="112" height="20" rx="10" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1824.48" y="875" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">candidate ready</text><rect x="2055.48" y="1068" width="230" height="74" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="2067.48" y="1088" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Embedding model</text><text x="2069.48" y="1110" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">TitaNet vector</text><rect x="2173.48" y="1112" width="6" height="16" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2183.48" y="1101.03" width="6" height="26.97" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2193.48" y="1112.52" width="6" height="15.48" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2203.48" y="1101.14" width="6" height="26.86" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2213.48" y="1112.16" width="6" height="15.84" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2223.48" y="1108.5" width="6" height="19.499999999999996" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2233.48" y="1119.3" width="6" height="8.7" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2594.48" y="1946" width="230" height="86" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="2606.48" y="1966" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Reference gallery</text><text x="2608.48" y="1984" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">target</text><rect x="2690.48" y="1978" width="6" height="8" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.75"></rect><rect x="2700.48" y="1973.91" width="6" height="12.09" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.75"></rect><rect x="2710.48" y="1977.4" width="6" height="8.6" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.75"></rect><rect x="2720.48" y="1974.15" width="6" height="11.850000000000001" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.75"></rect><rect x="2730.48" y="1980.96" width="6" height="5.04" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.75"></rect><text x="2608.48" y="2001" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">near other</text><rect x="2690.48" y="1995" width="6" height="8" rx="2" class="animation-vector animated-drawn" fill="var(--asr)" stroke="none" opacity="0.75"></rect><rect x="2700.48" y="1990.91" width="6" height="12.09" rx="2" class="animation-vector animated-drawn" fill="var(--asr)" stroke="none" opacity="0.75"></rect><rect x="2710.48" y="1994.4" width="6" height="8.6" rx="2" class="animation-vector animated-drawn" fill="var(--asr)" stroke="none" opacity="0.75"></rect><rect x="2720.48" y="1991.15" width="6" height="11.850000000000001" rx="2" class="animation-vector animated-drawn" fill="var(--asr)" stroke="none" opacity="0.75"></rect><rect x="2730.48" y="1997.96" width="6" height="5.04" rx="2" class="animation-vector animated-drawn" fill="var(--asr)" stroke="none" opacity="0.75"></rect><text x="2608.48" y="2018" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">impostor</text><rect x="2690.48" y="2012" width="6" height="8" rx="2" class="animation-vector animated-drawn" fill="var(--text-muted)" stroke="none" opacity="0.75"></rect><rect x="2700.48" y="2007.91" width="6" height="12.09" rx="2" class="animation-vector animated-drawn" fill="var(--text-muted)" stroke="none" opacity="0.75"></rect><rect x="2710.48" y="2011.4" width="6" height="8.6" rx="2" class="animation-vector animated-drawn" fill="var(--text-muted)" stroke="none" opacity="0.75"></rect><rect x="2720.48" y="2008.15" width="6" height="11.850000000000001" rx="2" class="animation-vector animated-drawn" fill="var(--text-muted)" stroke="none" opacity="0.75"></rect><rect x="2730.48" y="2014.96" width="6" height="5.04" rx="2" class="animation-vector animated-drawn" fill="var(--text-muted)" stroke="none" opacity="0.75"></rect><rect x="2569.48" y="1463" width="230" height="92" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="2581.48" y="1483" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Rank + margin</text><text x="2583.48" y="1501" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">target</text><rect x="2647.48" y="1491" width="78" height="9" rx="4" class="animation-bar-shell animated-drawn" fill="color-mix(in srgb, var(--bg-page) 72%, transparent)" stroke="var(--border)"></rect><rect x="2648.48" y="1492" width="1.0410113937924963" height="7" rx="4" fill="var(--postcall)" stroke="none" opacity="0.9" class="animated-drawn"></rect><text x="2735.48" y="1501" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--postcall)">0.86</text><text x="2583.48" y="1518" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">nearest</text><rect x="2647.48" y="1508" width="78" height="9" rx="4" class="animation-bar-shell animated-drawn" fill="color-mix(in srgb, var(--bg-page) 72%, transparent)" stroke="var(--border)"></rect><rect x="2648.48" y="1509" width="0.859439639061247" height="7" rx="4" fill="var(--asr)" stroke="none" opacity="0.9" class="animated-drawn"></rect><text x="2735.48" y="1518" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--asr)">0.71</text><text x="2583.48" y="1535" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">other</text><rect x="2647.48" y="1525" width="78" height="9" rx="4" class="animation-bar-shell animated-drawn" fill="color-mix(in srgb, var(--bg-page) 72%, transparent)" stroke="var(--border)"></rect><rect x="2648.48" y="1526" width="0.6536583170324979" height="7" rx="4" fill="var(--text-muted)" stroke="none" opacity="0.9" class="animated-drawn"></rect><text x="2735.48" y="1535" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-muted)">0.54</text><rect x="2645.48" y="1535" width="82" height="18" rx="9" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0.015927346906249945"></rect><text x="2686.48" y="1548" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0.015927346906249945">margin +0.15</text><rect x="1125.49" y="1465" width="230" height="92" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="1137.49" y="1485" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Admission checks</text><rect x="1143.49" y="1491" width="78" height="20" rx="10" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1182.49" y="1505" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">rank</text><rect x="1235.49" y="1491" width="78" height="20" rx="10" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1274.49" y="1505" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">quality</text><rect x="1143.49" y="1516" width="78" height="20" rx="10" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1182.49" y="1530" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">diverse</text><rect x="1235.49" y="1516" width="78" height="20" rx="10" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1274.49" y="1530" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">spread</text><rect x="1201.49" y="1535" width="78" height="18" rx="9" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1240.49" y="1548" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">accept</text><rect x="1120.49" y="1941" width="230" height="54" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="1132.49" y="1961" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Cold evidence DB</text><text x="1134.49" y="1983" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">source, time range, quality, version</text><rect x="2001.48" y="1943" width="230" height="54" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="2013.48" y="1963" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Gallery refresh</text><text x="2015.48" y="1985" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">select diverse 50-100/user set</text><rect x="1698.48" y="1711" width="230" height="54" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="1710.48" y="1731" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Review hold</text><text x="1712.48" y="1753" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--review)">weak margin / low quality / ambiguity</text><rect x="2480.969470199336" y="1230.8164009863747" width="6" height="16" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="1"></rect><rect x="2490.969470199336" y="1220.7764009863747" width="6" height="26.04" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="1"></rect><rect x="2500.969470199336" y="1234.7764009863747" width="6" height="12.04" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="1"></rect><rect x="2510.969470199336" y="1227.8564009863746" width="6" height="18.96" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="1"></rect><rect x="2520.969470199336" y="1233.1364009863746" width="6" height="13.68" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="1"></rect><circle cx="2697.4403293359114" cy="1599.1462499820836" r="7" fill="var(--purple)" stroke="none" opacity="1" class="animated-drawn"></circle><circle cx="2704.681586860967" cy="1725.9871066086455" r="7" fill="var(--purple)" stroke="none" opacity="0.8757740859985332" class="animated-drawn"></circle></svg>
+
+          <article class="node live hidden" data-node="twilio" tabindex="0" aria-hidden="true" style="left: 1248.48px; top: 782px;">
+            <div class="node-title"><h3>Twilio Media Stream</h3><span class="node-code">L1</span></div>
+            <p>Receives live call chunks with call, dealer, department, stream session, and correlation context.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Live audio frames</span></div>
+              <div class="io-row"><b>Out</b><span>Ordered chunk stream</span></div>
+            </div>
+          </article>
+
+          <article class="node live hidden" data-node="gate" tabindex="0" aria-hidden="true" style="left: 1518.48px; top: 782px;">
+            <div class="node-title"><h3>Speech and Boundary Gate</h3><span class="node-code">L2</span></div>
+            <p>Drops silence, music, ringing, and call-control regions before any identity work starts.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Ordered chunk stream</span></div>
+              <div class="io-row"><b>Out</b><span>Clean speech spans</span></div>
+            </div>
+          </article>
+
+          <article class="node live hidden" data-node="buffer" tabindex="0" aria-hidden="true" style="left: 1788.48px; top: 782px;">
+            <div class="node-title"><h3>Rolling Buffer Builder</h3><span class="node-code">L3</span></div>
+            <p>Builds stable 3-4 second evidence windows without crossing speaker or control boundaries.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Clean speech spans</span></div>
+              <div class="io-row"><b>Out</b><span>Live query buffers</span></div>
+            </div>
+          </article>
+
+          <article class="node live" data-node="embed" tabindex="0" aria-hidden="false" style="left: 2055.48px; top: 889px;">
+            <div class="node-title"><h3>Embed Query Buffer</h3><span class="node-code">E1</span></div>
+            <p>Converts each evidence buffer into the serving voice-print vector using the current model version.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Live or post-call buffer</span></div>
+              <div class="io-row"><b>Out</b><span>Embedding + quality</span></div>
+            </div>
+          </article>
+
+          <article class="node store" data-node="gallery" tabindex="0" aria-hidden="false" style="left: 2594.48px; top: 1749px;">
+            <div class="node-title"><h3>Active Gallery</h3><span class="node-code">S1</span></div>
+            <p>Serving set capped at 50-100 embeddings per user. Brute-force scoring stays practical at this scale.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Refreshed accepted evidence</span></div>
+              <div class="io-row"><b>Out</b><span>Per-user gallery vectors</span></div>
+            </div>
+          </article>
+
+          <article class="node live hidden" data-node="score" tabindex="0" aria-hidden="true" style="left: 2318.48px; top: 982px;">
+            <div class="node-title"><h3>Voice-print Threshold Candidates</h3><span class="node-code">E2</span></div>
+            <p>Scores the query against the active gallery and keeps every user whose score crosses the live threshold.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Embedding + gallery</span></div>
+              <div class="io-row"><b>Out</b><span>Candidate users above threshold</span></div>
+            </div>
+          </article>
+
+          <article class="node asr hidden" data-node="asrLive" tabindex="0" aria-hidden="true" style="left: 2058.48px; top: 982px;">
+            <div class="node-title"><h3>ASR Name Extractor</h3><span class="node-code">A1</span></div>
+            <p>Runs after the voice-print threshold is crossed and extracts the spoken agent name from recent speech context.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Threshold trigger + recent speech</span></div>
+              <div class="io-row"><b>Out</b><span>Extracted name or unknown</span></div>
+            </div>
+          </article>
+
+          <article class="node live hidden" data-node="liveArbiter" tabindex="0" aria-hidden="true" style="left: 1788.48px; top: 982px;">
+            <div class="node-title"><h3>Live Confidence Arbiter</h3><span class="node-code">D1</span></div>
+            <p>If an above-threshold voice-print candidate matches the ASR name, return that user. If none match, stop the stream.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Threshold candidates + ASR name</span></div>
+              <div class="io-row"><b>Out</b><span>Matched user or stop</span></div>
+            </div>
+          </article>
+
+          <article class="node live hidden" data-node="event" tabindex="0" aria-hidden="true" style="left: 1518.48px; top: 982px;">
+            <div class="node-title"><h3>Identity Event</h3><span class="node-code">L4</span></div>
+            <p>Publishes CALL_SPEAKER_IDENTIFIED to Kafka or RMQ with UUIDs, scores, margins, evidence count, and model versions.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Accepted decision</span></div>
+              <div class="io-row"><b>Out</b><span>Event without audio or embeddings</span></div>
+            </div>
+          </article>
+
+          <article class="node live hidden" data-node="stop" tabindex="0" aria-hidden="true" style="left: 1248.48px; top: 982px;">
+            <div class="node-title"><h3>Stop Stream</h3><span class="node-code">L5</span></div>
+            <p>Stops after a returned identity or after threshold candidates fail to match the ASR-extracted name.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Identity event or ASR mismatch</span></div>
+              <div class="io-row"><b>Out</b><span>Closed Twilio processing</span></div>
+            </div>
+          </article>
+
+          <article class="node postcall" data-node="recording" tabindex="0" aria-hidden="false" style="left: 600px; top: 648.702px;">
+            <div class="node-title"><h3>Completed Recording</h3><span class="node-code">P1</span></div>
+            <p>Starts a post-call job with recording URI and expected target user from routing, report, or CRM context.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Recording + target hint</span></div>
+              <div class="io-row"><b>Out</b><span>Post-call admission job</span></div>
+            </div>
+          </article>
+
+          <article class="node postcall" data-node="diarize" tabindex="0" aria-hidden="false" style="left: 1297.48px; top: 878px;">
+            <div class="node-title"><h3>Diarize and Segment</h3><span class="node-code">P2</span></div>
+            <p>Splits speakers, removes unsafe regions, and keeps time-range provenance for candidate evidence.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Completed recording</span></div>
+              <div class="io-row"><b>Out</b><span>Speaker turns + provenance</span></div>
+            </div>
+          </article>
+
+          <article class="node postcall" data-node="candidates" tabindex="0" aria-hidden="false" style="left: 1710.48px; top: 600px;">
+            <div class="node-title"><h3>Candidate Buffers</h3><span class="node-code">P3</span></div>
+            <p>Builds high-quality target-candidate buffers with duration, SNR, source, and row-aligned quality metadata.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Speaker turns</span></div>
+              <div class="io-row"><b>Out</b><span>Admission candidates</span></div>
+            </div>
+          </article>
+
+          <article class="node postcall" data-node="postScore" tabindex="0" aria-hidden="false" style="left: 2569.48px; top: 1230px;">
+            <div class="node-title"><h3>Post-call Voice-print Check</h3><span class="node-code">P4</span></div>
+            <p>Each candidate must rank the expected target first and keep strong margin over the nearest impostor.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Candidate embedding + gallery</span></div>
+              <div class="io-row"><b>Out</b><span>Target rank + impostor margin</span></div>
+            </div>
+          </article>
+
+          <article class="node postcall" data-node="admission" tabindex="0" aria-hidden="false" style="left: 1125.49px; top: 1252px;">
+            <div class="node-title"><h3>Admission Arbiter</h3><span class="node-code">D2</span></div>
+            <p>Admits evidence only when voice-print target rank, margin, quality, diversity, and recording spread are safe.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Voice-print rank + evidence quality</span></div>
+              <div class="io-row"><b>Out</b><span>Accept, quarantine, or reject</span></div>
+            </div>
+          </article>
+
+          <article class="node store" data-node="cold" tabindex="0" aria-hidden="false" style="left: 1120.49px; top: 1744px;">
+            <div class="node-title"><h3>Cold Evidence DB</h3><span class="node-code">S2</span></div>
+            <p>Stores accepted evidence with source URI, recording UUID, time range, quality, method, and admission version.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Accepted candidate evidence</span></div>
+              <div class="io-row"><b>Out</b><span>Auditable user evidence</span></div>
+            </div>
+          </article>
+
+          <article class="node review" data-node="review" tabindex="0" aria-hidden="false" style="left: 1698.48px; top: 1514px;">
+            <div class="node-title"><h3>Review or Quarantine</h3><span class="node-code">R1</span></div>
+            <p>Captures weak margin, low quality, target/impostor ambiguity, duplicate evidence, or possible profile contamination.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Ambiguous decisions</span></div>
+              <div class="io-row"><b>Out</b><span>Human ear-check or reject</span></div>
+            </div>
+          </article>
+
+          <article class="node store" data-node="refresh" tabindex="0" aria-hidden="false" style="left: 2001.48px; top: 1746px;">
+            <div class="node-title"><h3>Gallery Refresh Job</h3><span class="node-code">S3</span></div>
+            <p>Rebuilds each user's serving set from cold evidence by quality, margin, diversity, recency, and recording spread.</p>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>Cold accepted evidence</span></div>
+              <div class="io-row"><b>Out</b><span>Capped active gallery</span></div>
+            </div>
+          </article>
+        </div>
+        </div>
+      </div>
+
+      <footer class="tooling-footer" aria-label="Tooling and purpose reference">
+        <div class="tooling-title">
+          <p class="eyebrow">Tooling map</p>
+          <h2>What powers each step</h2>
+          <p>Current project choices and production roles.</p>
+        </div>
+        <div class="tooling-grid">
+          <div class="tooling-card embedding" title="NVIDIA TitaNet large creates 192-dimensional voice-print embeddings from 16 kHz mono speech buffers.">
+            <b>Embeddings</b>
+            <span>NVIDIA TitaNet large: voice-print vectors from 16 kHz mono speech buffers.</span>
+          </div>
+          <div class="tooling-card diarization" title="AssemblyAI speaker diarization splits recordings into turn segments and speaker segments for post-call candidate evidence.">
+            <b>Diarization</b>
+            <span>AssemblyAI speaker diarization: turn and speaker segmentation for post-call evidence.</span>
+          </div>
+          <div class="tooling-card asr" title="AssemblyAI-style name extraction is used only in live flow after voice-print threshold crossing.">
+            <b>ASR name check</b>
+            <span>AssemblyAI-style name extraction: live cross-check after threshold crossing.</span>
+          </div>
+          <div class="tooling-card" title="SQUIM objective metrics estimate STOI, PESQ, and SI-SDR so poor audio can be rejected or deprioritized.">
+            <b>Audio quality</b>
+            <span>SQUIM objective metrics: STOI, PESQ, SI-SDR for admission quality.</span>
+          </div>
+          <div class="tooling-card storage" title="Cosine scoring compares query embeddings against the capped active gallery. Cold DB stores accepted evidence; active gallery serves 50 to 100 vectors per user.">
+            <b>Scoring &amp; DB</b>
+            <span>Cosine scoring against active gallery; cold DB stores accepted evidence.</span>
+          </div>
+          <div class="tooling-card" title="Kafka or RabbitMQ carries CALL_SPEAKER_IDENTIFIED without raw audio, full embeddings, tokens, or customer PII.">
+            <b>Events</b>
+            <span>Kafka/RMQ event: UUIDs, scores, margins, model and threshold versions.</span>
+          </div>
+        </div>
+      </footer>
+
+      <div class="modal-overlay" id="workflowModal" aria-hidden="true">
+        <section class="workflow-modal" role="dialog" aria-modal="true" aria-labelledby="workflowModalTitle">
+          <header class="modal-head">
+            <div>
+              <p class="eyebrow">Workflow video</p>
+              <h2 id="workflowModalTitle">Voice to confidence result</h2>
+              <p class="muted">Rendered MP4 explainer from stream or recording to confidence and final result.</p>
+            </div>
+            <div class="modal-actions">
+              <div class="modal-tabs" role="tablist" aria-label="Workflow animation tabs">
+                <button class="workflow-tab active" id="liveWorkflowTab" type="button" role="tab" aria-selected="true" aria-controls="liveWorkflowVideo" data-workflow-svg="live">Live workflow</button>
+                <button class="workflow-tab" id="postWorkflowTab" type="button" role="tab" aria-selected="false" aria-controls="postWorkflowVideo" data-workflow-svg="postcall">Post-call workflow</button>
+              </div>
+              <button class="button compact" id="closeWorkflowModal" type="button" aria-label="Close workflow animation">x</button>
+            </div>
+          </header>
+          <div class="workflow-stage">
+            <video class="workflow-video active" id="liveWorkflowVideo" controls="" muted="" loop="" playsinline="" preload="metadata" poster="assets/workflow_live_poster.png" aria-label="Live workflow explainer video">
+              <source src="assets/workflow_live_explainer.mp4" type="video/mp4">
+            </video>
+            <video class="workflow-video" id="postWorkflowVideo" controls="" muted="" loop="" playsinline="" preload="metadata" poster="assets/workflow_postcall_poster.png" aria-label="Post-call workflow explainer video">
+              <source src="assets/workflow_postcall_explainer.mp4" type="video/mp4">
+            </video>
+
+            <svg class="workflow-svg" id="liveWorkflowSvg" viewBox="0 0 1120 500" role="img" aria-labelledby="liveWorkflowTitle liveWorkflowDesc">
+              <title id="liveWorkflowTitle">Live call workflow</title>
+              <desc id="liveWorkflowDesc">Live voice streams are windowed, converted into embeddings with the NVIDIA TitaNet model, checked with ASR context, scanned against the active voice DB, scored for confidence, and returned as a prediction or stopped.</desc>
+              <defs>
+                <marker id="wfArrowLive" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-live)"></path>
+                </marker>
+                <marker id="wfArrowLiveAsr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-asr)"></path>
+                </marker>
+                <marker id="wfArrowLiveReview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-review)"></path>
+                </marker>
+              </defs>
+
+              <g aria-hidden="true">
+                <path class="wf-wave" d="M 44 44 C 58 24, 72 64, 86 44 S 114 24, 128 44 S 156 64, 170 44"></path>
+                <circle class="wf-motion-dot live" r="5">
+                  <animateMotion dur="5.2s" repeatCount="indefinite" path="M 68 100 H 980 C 980 205, 805 205, 805 275 H 980 V 400"></animateMotion>
+                </circle>
+                <circle class="wf-motion-dot live" r="5">
+                  <animateMotion begin="1.25s" dur="5.2s" repeatCount="indefinite" path="M 68 100 H 980 C 980 205, 805 205, 805 275 H 980 V 400"></animateMotion>
+                </circle>
+                <circle class="wf-motion-dot asr" r="4.5">
+                  <animateMotion begin="0.8s" dur="4.6s" repeatCount="indefinite" path="M 280 135 C 280 190, 630 190, 630 240 H 805"></animateMotion>
+                </circle>
+                <rect class="wf-window-slice" style="--delay: 0s" x="218" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-window-slice" style="--delay: 0.22s" x="247" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-window-slice" style="--delay: 0.44s" x="276" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-window-slice" style="--delay: 0.66s" x="305" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0s" x="405" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.14s" x="418" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.28s" x="431" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.42s" x="444" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.56s" x="457" y="144" width="6" height="25" rx="2"></rect>
+                <circle class="wf-db-ring" style="--delay: 0s" cx="805" cy="100" r="24"></circle>
+                <circle class="wf-db-ring" style="--delay: 0.72s" cx="805" cy="100" r="24"></circle>
+                <circle class="wf-db-ring" style="--delay: 1.44s" cx="805" cy="100" r="24"></circle>
+                <rect class="wf-score-shell" x="744" y="319" width="118" height="14" rx="5"></rect>
+                <rect class="wf-score-fill" x="747" y="322" width="112" height="8" rx="4"></rect>
+                <circle class="wf-result-pulse" cx="980" cy="275" r="34"></circle>
+                <circle class="wf-result-pulse" style="--delay: 0.8s" cx="980" cy="400" r="34"></circle>
+              </g>
+
+              <path class="wf-edge live" d="M 180 100 H 205" marker-end="url(#wfArrowLive)"></path>
+              <path class="wf-edge live" d="M 355 100 H 380" marker-end="url(#wfArrowLive)"></path>
+              <path class="wf-edge live" d="M 530 100 H 555" marker-end="url(#wfArrowLive)"></path>
+              <path class="wf-edge live" d="M 705 100 H 730" marker-end="url(#wfArrowLive)"></path>
+              <path class="wf-edge live" d="M 880 100 H 905" marker-end="url(#wfArrowLive)"></path>
+              <path class="wf-edge asr" d="M 280 135 C 280 190, 630 190, 630 240" marker-end="url(#wfArrowLiveAsr)"></path>
+              <path class="wf-edge live" d="M 980 135 C 980 205, 805 205, 805 240" marker-end="url(#wfArrowLive)"></path>
+              <path class="wf-edge asr" d="M 705 275 H 730" marker-end="url(#wfArrowLiveAsr)"></path>
+              <path class="wf-edge live" d="M 880 275 H 905" marker-end="url(#wfArrowLive)"></path>
+              <path class="wf-edge live" d="M 980 310 V 365" marker-end="url(#wfArrowLive)"></path>
+              <path class="wf-edge review" d="M 805 310 C 805 360, 900 350, 955 365" marker-end="url(#wfArrowLiveReview)"></path>
+
+              <path class="wf-flow live" style="--delay: 0s" d="M 180 100 H 205"></path>
+              <path class="wf-flow live" style="--delay: 0.2s" d="M 355 100 H 380"></path>
+              <path class="wf-flow live" style="--delay: 0.4s" d="M 530 100 H 555"></path>
+              <path class="wf-flow live" style="--delay: 0.6s" d="M 705 100 H 730"></path>
+              <path class="wf-flow live" style="--delay: 0.8s" d="M 880 100 H 905"></path>
+              <path class="wf-flow asr" style="--delay: 1s" d="M 280 135 C 280 190, 630 190, 630 240"></path>
+              <path class="wf-flow live" style="--delay: 1.05s" d="M 980 135 C 980 205, 805 205, 805 240"></path>
+              <path class="wf-flow asr" style="--delay: 1.25s" d="M 705 275 H 730"></path>
+              <path class="wf-flow live" style="--delay: 1.45s" d="M 880 275 H 905"></path>
+              <path class="wf-flow live" style="--delay: 1.65s" d="M 980 310 V 365"></path>
+              <path class="wf-flow review" style="--delay: 1.65s" d="M 805 310 C 805 360, 900 350, 955 365"></path>
+
+              <text class="wf-label" x="250" y="180">same audio window</text>
+              <text class="wf-label" x="744" y="222">DB candidates</text>
+              <text class="wf-label" x="555" y="218">ASR name context</text>
+              <text class="wf-label" x="820" y="366">low or mismatch stops</text>
+
+              <g style="--delay: 0s">
+                <rect class="wf-node live" x="30" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="45" y="88">START</text>
+                <text class="wf-title" x="45" y="110">Incoming stream</text>
+                <text class="wf-caption" x="45" y="128">Twilio voice frames</text>
+              </g>
+              <g style="--delay: 0.25s">
+                <rect class="wf-node live" x="205" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="220" y="88">WINDOWS</text>
+                <text class="wf-title" x="220" y="110">Audio windows</text>
+                <text class="wf-caption" x="220" y="128">Window by window</text>
+              </g>
+              <g style="--delay: 0.5s">
+                <rect class="wf-node live" x="380" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="395" y="88">MODEL</text>
+                <text class="wf-title" x="395" y="110">TitaNet model</text>
+                <text class="wf-caption" x="395" y="128">Speaker embedding</text>
+              </g>
+              <g style="--delay: 0.75s">
+                <rect class="wf-node live" x="555" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="570" y="88">EMBED</text>
+                <text class="wf-title" x="570" y="110">Window vector</text>
+                <text class="wf-caption" x="570" y="128">Embedding + quality</text>
+              </g>
+              <g style="--delay: 1s">
+                <rect class="wf-node store" x="730" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="745" y="88">DB</text>
+                <text class="wf-title" x="745" y="110">Voice DB scan</text>
+                <text class="wf-caption" x="745" y="128">Active gallery</text>
+              </g>
+              <g style="--delay: 1.25s">
+                <rect class="wf-node live" x="905" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="920" y="88">MATCH</text>
+                <text class="wf-title" x="920" y="110">Top matches</text>
+                <text class="wf-caption" x="920" y="128">Users + scores</text>
+              </g>
+              <g style="--delay: 1.45s">
+                <rect class="wf-node asr" x="555" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="570" y="263">CROSS-CHECK</text>
+                <text class="wf-title" x="570" y="285">ASR context</text>
+                <text class="wf-caption" x="570" y="303">Name from speech</text>
+              </g>
+              <g style="--delay: 1.65s">
+                <rect class="wf-node live" x="730" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="745" y="263">CONFIDENCE</text>
+                <text class="wf-title" x="745" y="285">Score gate</text>
+                <text class="wf-caption" x="745" y="303">Voice + ASR check</text>
+              </g>
+              <g style="--delay: 1.85s">
+                <rect class="wf-node live" x="905" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="920" y="263">PREDICT</text>
+                <text class="wf-title" x="920" y="285">Prediction</text>
+                <text class="wf-caption" x="920" y="303">Return matched user</text>
+              </g>
+              <g style="--delay: 2.05s">
+                <rect class="wf-end live" x="905" y="365" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="920" y="388">END</text>
+                <text class="wf-title" x="920" y="410">Stream result</text>
+                <text class="wf-caption" x="920" y="428">Event or stop</text>
+              </g>
+            </svg>
+
+            <svg class="workflow-svg" id="postWorkflowSvg" viewBox="0 0 1120 500" role="img" aria-labelledby="postWorkflowTitle postWorkflowDesc">
+              <title id="postWorkflowTitle">Post-call workflow</title>
+              <desc id="postWorkflowDesc">Post-call recordings are diarized into speaker windows, embedded with the NVIDIA TitaNet model, scanned against target and impostor voice DB entries, scored for confidence and margin, then accepted into evidence or held for review.</desc>
+              <defs>
+                <marker id="wfArrowPost" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-postcall)"></path>
+                </marker>
+                <marker id="wfArrowPostReview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-review)"></path>
+                </marker>
+              </defs>
+
+              <g aria-hidden="true">
+                <path class="wf-wave postcall" d="M 44 44 C 58 24, 72 64, 86 44 S 114 24, 128 44 S 156 64, 170 44"></path>
+                <circle class="wf-motion-dot postcall" r="5">
+                  <animateMotion dur="5.4s" repeatCount="indefinite" path="M 68 100 H 980 C 980 205, 805 205, 805 275 C 805 350, 630 350, 630 400 H 980"></animateMotion>
+                </circle>
+                <circle class="wf-motion-dot postcall" r="5">
+                  <animateMotion begin="1.35s" dur="5.4s" repeatCount="indefinite" path="M 68 100 H 980 C 980 205, 805 205, 805 275 C 805 350, 630 350, 630 400 H 980"></animateMotion>
+                </circle>
+                <circle class="wf-motion-dot postcall" r="4.5">
+                  <animateMotion begin="2.7s" dur="5.4s" repeatCount="indefinite" path="M 68 100 H 980 C 980 205, 805 205, 805 275 C 805 350, 630 350, 630 400 H 980"></animateMotion>
+                </circle>
+                <rect class="wf-window-slice postcall" style="--delay: 0s" x="392" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-window-slice postcall" style="--delay: 0.22s" x="421" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-window-slice postcall" style="--delay: 0.44s" x="450" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-window-slice postcall" style="--delay: 0.66s" x="479" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0s" x="578" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.14s" x="591" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.28s" x="604" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.42s" x="617" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.56s" x="630" y="144" width="6" height="25" rx="2"></rect>
+                <circle class="wf-db-ring" style="--delay: 0s" cx="980" cy="100" r="24"></circle>
+                <circle class="wf-db-ring" style="--delay: 0.72s" cx="980" cy="100" r="24"></circle>
+                <circle class="wf-db-ring" style="--delay: 1.44s" cx="980" cy="100" r="24"></circle>
+                <rect class="wf-score-shell" x="744" y="319" width="118" height="14" rx="5"></rect>
+                <rect class="wf-score-fill postcall" x="747" y="322" width="112" height="8" rx="4"></rect>
+                <circle class="wf-result-pulse postcall" cx="630" cy="400" r="34"></circle>
+                <circle class="wf-result-pulse postcall" style="--delay: 0.8s" cx="805" cy="400" r="34"></circle>
+                <circle class="wf-result-pulse postcall" style="--delay: 1.6s" cx="980" cy="400" r="34"></circle>
+              </g>
+
+              <path class="wf-edge postcall" d="M 180 100 H 205" marker-end="url(#wfArrowPost)"></path>
+              <path class="wf-edge postcall" d="M 355 100 H 380" marker-end="url(#wfArrowPost)"></path>
+              <path class="wf-edge postcall" d="M 530 100 H 555" marker-end="url(#wfArrowPost)"></path>
+              <path class="wf-edge postcall" d="M 705 100 H 730" marker-end="url(#wfArrowPost)"></path>
+              <path class="wf-edge postcall" d="M 880 100 H 905" marker-end="url(#wfArrowPost)"></path>
+              <path class="wf-edge postcall" d="M 980 135 C 980 205, 805 205, 805 240" marker-end="url(#wfArrowPost)"></path>
+              <path class="wf-edge review" d="M 980 135 V 240" marker-end="url(#wfArrowPostReview)"></path>
+              <path class="wf-edge postcall" d="M 805 310 C 805 350, 630 350, 630 365" marker-end="url(#wfArrowPost)"></path>
+              <path class="wf-edge postcall" d="M 705 400 H 730" marker-end="url(#wfArrowPost)"></path>
+              <path class="wf-edge postcall" d="M 880 400 H 905" marker-end="url(#wfArrowPost)"></path>
+
+              <path class="wf-flow postcall" style="--delay: 0s" d="M 180 100 H 205"></path>
+              <path class="wf-flow postcall" style="--delay: 0.2s" d="M 355 100 H 380"></path>
+              <path class="wf-flow postcall" style="--delay: 0.4s" d="M 530 100 H 555"></path>
+              <path class="wf-flow postcall" style="--delay: 0.6s" d="M 705 100 H 730"></path>
+              <path class="wf-flow postcall" style="--delay: 0.8s" d="M 880 100 H 905"></path>
+              <path class="wf-flow postcall" style="--delay: 1s" d="M 980 135 C 980 205, 805 205, 805 240"></path>
+              <path class="wf-flow review" style="--delay: 1.05s" d="M 980 135 V 240"></path>
+              <path class="wf-flow postcall" style="--delay: 1.25s" d="M 805 310 C 805 350, 630 350, 630 365"></path>
+              <path class="wf-flow postcall" style="--delay: 1.45s" d="M 705 400 H 730"></path>
+              <path class="wf-flow postcall" style="--delay: 1.65s" d="M 880 400 H 905"></path>
+
+              <text class="wf-label" x="948" y="182">confidence + margin</text>
+              <text class="wf-label" x="994" y="193">low score: hold</text>
+              <text class="wf-label" x="698" y="352">accepted windows</text>
+
+              <g style="--delay: 0s">
+                <rect class="wf-node postcall" x="30" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="45" y="88">START</text>
+                <text class="wf-title" x="45" y="110">Completed call</text>
+                <text class="wf-caption" x="45" y="128">Full recording</text>
+              </g>
+              <g style="--delay: 0.25s">
+                <rect class="wf-node postcall" x="205" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="220" y="88">SEGMENT</text>
+                <text class="wf-title" x="220" y="110">Speaker split</text>
+                <text class="wf-caption" x="220" y="128">AssemblyAI turns</text>
+              </g>
+              <g style="--delay: 0.5s">
+                <rect class="wf-node postcall" x="380" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="395" y="88">WINDOWS</text>
+                <text class="wf-title" x="395" y="110">Audio windows</text>
+                <text class="wf-caption" x="395" y="128">Window by window</text>
+              </g>
+              <g style="--delay: 0.75s">
+                <rect class="wf-node postcall" x="555" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="570" y="88">MODEL</text>
+                <text class="wf-title" x="570" y="110">TitaNet model</text>
+                <text class="wf-caption" x="570" y="128">Speaker embedding</text>
+              </g>
+              <g style="--delay: 1s">
+                <rect class="wf-node store" x="730" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="745" y="88">EMBED</text>
+                <text class="wf-title" x="745" y="110">Vector batch</text>
+                <text class="wf-caption" x="745" y="128">Embeddings + quality</text>
+              </g>
+              <g style="--delay: 1.25s">
+                <rect class="wf-node postcall" x="905" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="920" y="88">DB SCAN</text>
+                <text class="wf-title" x="920" y="110">Voice DB scan</text>
+                <text class="wf-caption" x="920" y="128">Target + impostors</text>
+              </g>
+              <g style="--delay: 1.5s">
+                <rect class="wf-node store" x="730" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="745" y="263">CONFIDENCE</text>
+                <text class="wf-title" x="745" y="285">Score gate</text>
+                <text class="wf-caption" x="745" y="303">Rank + margin</text>
+              </g>
+              <g style="--delay: 1.55s">
+                <rect class="wf-node review" x="905" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="920" y="263">HOLD</text>
+                <text class="wf-title" x="920" y="285">No prediction</text>
+                <text class="wf-caption" x="920" y="303">Review or reject</text>
+              </g>
+              <g style="--delay: 1.75s">
+                <rect class="wf-node postcall" x="555" y="365" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="570" y="388">ACCEPT</text>
+                <text class="wf-title" x="570" y="410">Accepted windows</text>
+                <text class="wf-caption" x="570" y="428">High quality evidence</text>
+              </g>
+              <g style="--delay: 2s">
+                <rect class="wf-node store" x="730" y="365" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="745" y="388">UPDATE</text>
+                <text class="wf-title" x="745" y="410">User voice DB</text>
+                <text class="wf-caption" x="745" y="428">Cold + active sets</text>
+              </g>
+              <g style="--delay: 2.2s">
+                <rect class="wf-end" x="905" y="365" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="920" y="388">END</text>
+                <text class="wf-title" x="920" y="410">Ready for live</text>
+                <text class="wf-caption" x="920" y="428">Profile improved</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script id="bakedGraphState" type="application/json">{
+  "version": 5,
+  "mode": "animatedPostcall",
+  "theme": "light",
+  "modes": {
+    "live": {
+      "zoom": 0.45,
+      "world": {
+        "width": 3779,
+        "height": 2433.213821411127
+      },
+      "positions": {
+        "twilio": [
+          922,
+          600
+        ],
+        "gate": [
+          1455,
+          676
+        ],
+        "buffer": [
+          1981,
+          732
+        ],
+        "embed": [
+          2492,
+          712
+        ],
+        "gallery": [
+          2894,
+          1580
+        ],
+        "score": [
+          2487,
+          1614
+        ],
+        "asrLive": [
+          1983,
+          1397
+        ],
+        "liveArbiter": [
+          1320,
+          1596
+        ],
+        "event": [
+          1343,
+          1101
+        ],
+        "stop": [
+          663,
+          1132
+        ],
+        "recording": [
+          1081,
+          1371
+        ],
+        "diarize": [
+          1351,
+          1201
+        ],
+        "candidates": [
+          1621,
+          1201
+        ],
+        "postScore": [
+          1891,
+          1201
+        ],
+        "admission": [
+          2151,
+          1201
+        ],
+        "cold": [
+          2411,
+          1201
+        ],
+        "review": [
+          2151,
+          1431
+        ],
+        "refresh": [
+          2411,
+          1431
+        ]
+      }
+    },
+    "postcall": {
+      "zoom": 0.53,
+      "world": {
+        "width": 4069.5584411621094,
+        "height": 2693
+      },
+      "positions": {
+        "twilio": [
+          986,
+          782
+        ],
+        "gate": [
+          1256,
+          782
+        ],
+        "buffer": [
+          1526,
+          782
+        ],
+        "embed": [
+          1793,
+          889
+        ],
+        "gallery": [
+          2332,
+          1749
+        ],
+        "score": [
+          2056,
+          982
+        ],
+        "asrLive": [
+          1796,
+          982
+        ],
+        "liveArbiter": [
+          1526,
+          982
+        ],
+        "event": [
+          1256,
+          982
+        ],
+        "stop": [
+          986,
+          982
+        ],
+        "recording": [
+          694,
+          638
+        ],
+        "diarize": [
+          1035,
+          878
+        ],
+        "candidates": [
+          1448,
+          600
+        ],
+        "postScore": [
+          2307,
+          1230
+        ],
+        "admission": [
+          863,
+          1252
+        ],
+        "cold": [
+          858,
+          1744
+        ],
+        "review": [
+          1436,
+          1514
+        ],
+        "refresh": [
+          1739,
+          1746
+        ]
+      }
+    },
+    "animatedLive": {
+      "zoom": 0.45,
+      "world": {
+        "width": 4557,
+        "height": 2570
+      },
+      "positions": {
+        "twilio": [
+          907,
+          668
+        ],
+        "gate": [
+          1727,
+          770
+        ],
+        "buffer": [
+          2371,
+          698
+        ],
+        "embed": [
+          2952,
+          686
+        ],
+        "gallery": [
+          3726,
+          1106
+        ],
+        "score": [
+          3260,
+          1429
+        ],
+        "asrLive": [
+          2492,
+          1267
+        ],
+        "liveArbiter": [
+          1692,
+          1552
+        ],
+        "event": [
+          1089,
+          1734
+        ],
+        "stop": [
+          1057,
+          1159
+        ],
+        "recording": [
+          1354,
+          875
+        ],
+        "diarize": [
+          1635,
+          875
+        ],
+        "candidates": [
+          1915,
+          875
+        ],
+        "postScore": [
+          2475,
+          1125
+        ],
+        "admission": [
+          2195,
+          1125
+        ],
+        "cold": [
+          1915,
+          1355
+        ],
+        "review": [
+          2475,
+          1355
+        ],
+        "refresh": [
+          2195,
+          1355
+        ]
+      }
+    },
+    "animatedPostcall": {
+      "zoom": 0.5,
+      "world": {
+        "width": 4332.047529688425,
+        "height": 2693
+      },
+      "positions": {
+        "twilio": [
+          1248,
+          782
+        ],
+        "gate": [
+          1518,
+          782
+        ],
+        "buffer": [
+          1788,
+          782
+        ],
+        "embed": [
+          2055,
+          889
+        ],
+        "gallery": [
+          2594,
+          1749
+        ],
+        "score": [
+          2318,
+          982
+        ],
+        "asrLive": [
+          2058,
+          982
+        ],
+        "liveArbiter": [
+          1788,
+          982
+        ],
+        "event": [
+          1518,
+          982
+        ],
+        "stop": [
+          1248,
+          982
+        ],
+        "recording": [
+          600,
+          649
+        ],
+        "diarize": [
+          1297,
+          878
+        ],
+        "candidates": [
+          1710,
+          600
+        ],
+        "postScore": [
+          2569,
+          1230
+        ],
+        "admission": [
+          1125,
+          1252
+        ],
+        "cold": [
+          1120,
+          1744
+        ],
+        "review": [
+          1698,
+          1514
+        ],
+        "refresh": [
+          2001,
+          1746
+        ]
+      }
+    }
+  },
+  "animation": {
+    "speed": 1.5,
+    "playing": true
+  }
+}</script><script>
+    (function () {
+      const canvas = document.getElementById("graphCanvas");
+      const graphSpace = document.getElementById("graphSpace");
+      const viewport = document.getElementById("graphViewport");
+      const edgeLayer = document.getElementById("edgeLayer");
+      const workflowControl = document.getElementById("workflowControl");
+      const workflowMode = document.getElementById("workflowMode");
+      const zoomOut = document.getElementById("zoomOut");
+      const zoomIn = document.getElementById("zoomIn");
+      const fitView = document.getElementById("fitView");
+      const zoomReadout = document.getElementById("zoomReadout");
+      const downloadHtml = document.getElementById("downloadHtml");
+      const animationControls = document.getElementById("animationControls");
+      const animationSpeedSelect = document.getElementById("animationSpeed");
+      const animationToggle = document.getElementById("animationToggle");
+      const animationRestart = document.getElementById("animationRestart");
+      const themeToggle = document.getElementById("themeToggle");
+      const resetLayout = document.getElementById("resetLayout");
+      const body = document.body;
+      const storageKey = "callCenterSpeakerIdentityGraphState.v1";
+      const minCanvas = { width: 2400, height: 1600 };
+      const roamPadding = 600;
+      const zoomStep = 0.1;
+      const minZoom = 0.45;
+      const maxZoom = 1.8;
+      const animationDurationMs = 12000;
+      let zoom = 1;
+      let mode = "animatedLive";
+      let world = { ...minCanvas };
+      let modeState = {};
+      let animationFrameId = null;
+      let animationSpeed = 1;
+      let animationPlaying = true;
+      let animationResumeTimestamp = 0;
+      let animationResumeElapsed = 0;
+      let lastAnimationElapsed = 0;
+      let lastAnimationPaint = 0;
+
+      const visibleNodes = {
+        live: [
+          "twilio", "gate", "buffer", "embed", "gallery", "score", "asrLive",
+          "liveArbiter", "event", "stop"
+        ],
+        postcall: [
+          "recording", "diarize", "candidates", "embed", "gallery",
+          "postScore", "admission", "cold", "review", "refresh"
+        ],
+        animatedLive: [
+          "twilio", "gate", "buffer", "embed", "gallery", "score", "asrLive",
+          "liveArbiter", "event", "stop"
+        ],
+        animatedPostcall: [
+          "recording", "diarize", "candidates", "embed", "gallery",
+          "postScore", "admission", "cold", "review", "refresh"
+        ]
+      };
+
+      const layouts = {
+        live: {
+          twilio: [70, 180],
+          gate: [350, 180],
+          buffer: [630, 180],
+          embed: [910, 180],
+          gallery: [1190, 180],
+          score: [1190, 430],
+          asrLive: [910, 430],
+          liveArbiter: [630, 430],
+          event: [350, 430],
+          stop: [70, 430]
+        },
+        postcall: {
+          recording: [70, 180],
+          diarize: [350, 180],
+          candidates: [630, 180],
+          embed: [910, 180],
+          gallery: [1190, 180],
+          postScore: [1190, 430],
+          admission: [910, 430],
+          cold: [630, 660],
+          refresh: [910, 660],
+          review: [1190, 660]
+        },
+        animatedLive: {
+          twilio: [70, 180],
+          gate: [350, 180],
+          buffer: [630, 180],
+          embed: [910, 180],
+          gallery: [1190, 180],
+          score: [1190, 430],
+          asrLive: [910, 430],
+          liveArbiter: [630, 430],
+          event: [350, 430],
+          stop: [70, 430]
+        },
+        animatedPostcall: {
+          recording: [70, 180],
+          diarize: [350, 180],
+          candidates: [630, 180],
+          embed: [910, 180],
+          gallery: [1190, 180],
+          postScore: [1190, 430],
+          admission: [910, 430],
+          cold: [630, 660],
+          refresh: [910, 660],
+          review: [1190, 660]
+        }
+      };
+
+      const edges = [
+        { from: "twilio", to: "gate", label: "audio chunks", type: "live", modes: ["live"] },
+        { from: "gate", to: "buffer", label: "clean speech spans", type: "live", modes: ["live"] },
+        { from: "buffer", to: "embed", label: "query buffers", type: "live", modes: ["live"] },
+        { from: "embed", to: "score", label: "embedding + quality", type: "live", modes: ["live"] },
+        { from: "gallery", to: "score", label: "serving vectors", type: "default", modes: ["live"] },
+        { from: "score", to: "asrLive", label: "threshold crossed", type: "live", modes: ["live"] },
+        { from: "buffer", to: "asrLive", label: "recent speech context", type: "asr", modes: ["live"] },
+        { from: "score", to: "liveArbiter", label: "candidate users", type: "live", modes: ["live"] },
+        { from: "asrLive", to: "liveArbiter", label: "extracted name", type: "asr", modes: ["live"] },
+        { from: "liveArbiter", to: "event", label: "candidate matches ASR name", type: "live", modes: ["live"] },
+        { from: "event", to: "stop", label: "event ack", type: "live", modes: ["live"] },
+        { from: "score", to: "buffer", label: "below threshold: keep listening", type: "review", modes: ["live"] },
+        { from: "liveArbiter", to: "stop", label: "threshold crossed + ASR mismatch", type: "review", modes: ["live"] },
+        { from: "recording", to: "diarize", label: "completed audio", type: "postcall", modes: ["postcall"] },
+        { from: "diarize", to: "candidates", label: "speaker turns", type: "postcall", modes: ["postcall"] },
+        { from: "candidates", to: "embed", label: "candidate buffers", type: "postcall", modes: ["postcall"] },
+        { from: "embed", to: "postScore", label: "candidate embedding", type: "postcall", modes: ["postcall"] },
+        { from: "gallery", to: "postScore", label: "target + impostors", type: "default", modes: ["postcall"] },
+        { from: "postScore", to: "admission", label: "rank + margin", type: "postcall", modes: ["postcall"] },
+        { from: "admission", to: "cold", label: "accepted evidence", type: "postcall", modes: ["postcall"] },
+        { from: "admission", to: "review", label: "mismatch or weak evidence", type: "review", modes: ["postcall"] },
+        { from: "cold", to: "refresh", label: "quality-diverse evidence", type: "postcall", modes: ["postcall"] },
+        { from: "refresh", to: "gallery", label: "50-100/user active set", type: "postcall", modes: ["postcall"] }
+      ];
+
+      const nodes = Array.from(canvas.querySelectorAll(".node"));
+      const byId = new Map(nodes.map((node) => [node.dataset.node, node]));
+      let activeNodeIds = new Set(visibleNodes[mode]);
+      let drag = null;
+
+      function readBakedState() {
+        const el = document.getElementById("bakedGraphState");
+        if (!el) return null;
+        try {
+          return JSON.parse(el.textContent);
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function loadStoredState() {
+        try {
+          const raw = window.localStorage.getItem(storageKey);
+          return raw ? JSON.parse(raw) : null;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function baseMode(value) {
+        return value === "animatedPostcall" ? "postcall" : value === "animatedLive" ? "live" : value;
+      }
+
+      function normalizeWorkflowMode(value) {
+        return value === "animatedPostcall" || value === "postcall" ? "animatedPostcall" : "animatedLive";
+      }
+
+      function isAnimatedMode(value) {
+        return value === "animatedLive" || value === "animatedPostcall";
+      }
+
+      function workflowControlClass(value) {
+        if (value === "animatedLive") return "mode-animated-live";
+        if (value === "animatedPostcall") return "mode-animated-postcall";
+        return baseMode(value) === "postcall" ? "mode-postcall" : "mode-live";
+      }
+
+      function currentPositions() {
+        const positions = {};
+        nodes.forEach((node) => {
+          positions[node.dataset.node] = [
+            Math.round(numericStyle(node, "left")),
+            Math.round(numericStyle(node, "top"))
+          ];
+        });
+        return positions;
+      }
+
+      function currentSnapshot() {
+        return { zoom, world: { ...world }, positions: currentPositions() };
+      }
+
+      function collectState() {
+        modeState[mode] = currentSnapshot();
+        return {
+          version: 5,
+          mode,
+          theme: normalizeTheme(body.dataset.theme),
+          modes: modeState,
+          animation: {
+            speed: animationSpeed,
+            playing: animationPlaying
+          }
+        };
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(storageKey, JSON.stringify(collectState()));
+        } catch (error) {
+          // Storage can fail in private browsing or local file restrictions.
+        }
+      }
+
+      function safePoint(point, fallback) {
+        if (!Array.isArray(point) || point.length !== 2) return fallback;
+        const x = Number(point[0]);
+        const y = Number(point[1]);
+        return Number.isFinite(x) && Number.isFinite(y) ? [x, y] : fallback;
+      }
+
+      function normalizeTheme(value) {
+        return value === "light" ? "light" : "dark";
+      }
+
+      function normalizeAnimationSpeed(value) {
+        const speed = Number(value);
+        if (!Number.isFinite(speed)) return 1;
+        return clamp(speed, 0.25, 4);
+      }
+
+      function setTheme(nextTheme, redraw) {
+        const theme = normalizeTheme(nextTheme);
+        body.dataset.theme = theme;
+        themeToggle.textContent = theme === "dark" ? "Light theme" : "Dark theme";
+        if (redraw) {
+          requestAnimationFrame(drawEdges);
+        }
+      }
+
+      function syncCanvasSize(redraw) {
+        canvas.style.width = world.width + "px";
+        canvas.style.height = world.height + "px";
+        canvas.style.transform = `scale(${zoom})`;
+        graphSpace.style.width = Math.max(world.width * zoom, viewport.clientWidth) + "px";
+        graphSpace.style.height = Math.max(world.height * zoom, viewport.clientHeight) + "px";
+        zoomReadout.textContent = Math.round(zoom * 100) + "%";
+        if (redraw) drawEdges();
+      }
+
+      function applyNodeVisibility() {
+        nodes.forEach((node) => {
+          const visible = activeNodeIds.has(node.dataset.node);
+          node.classList.toggle("hidden", !visible);
+          node.setAttribute("aria-hidden", visible ? "false" : "true");
+        });
+      }
+
+      function applyModeSnapshot(nextMode) {
+        mode = normalizeWorkflowMode(nextMode);
+        workflowMode.value = mode;
+        workflowControl.classList.remove("mode-live", "mode-postcall", "mode-animated-live", "mode-animated-postcall");
+        workflowControl.classList.add(workflowControlClass(mode));
+        const snapshot = modeState[mode] || {};
+        zoom = clamp(Number(snapshot.zoom) || 1, minZoom, maxZoom);
+        world = {
+          width: Math.max(Number(snapshot.world && snapshot.world.width) || minCanvas.width, minCanvas.width),
+          height: Math.max(Number(snapshot.world && snapshot.world.height) || minCanvas.height, minCanvas.height)
+        };
+        activeNodeIds = new Set(visibleNodes[mode]);
+        applyNodeVisibility();
+        nodes.forEach((node) => {
+          const fallback = layouts[mode][node.dataset.node] || layouts[baseMode(mode)][node.dataset.node] || layouts.live[node.dataset.node] || layouts.postcall[node.dataset.node] || [0, 0];
+          const point = safePoint(snapshot.positions && snapshot.positions[node.dataset.node], fallback);
+          node.style.left = point[0] + "px";
+          node.style.top = point[1] + "px";
+        });
+        viewport.scrollLeft = 0;
+        viewport.scrollTop = 0;
+        syncCanvasSize(true);
+        syncAnimationLoop(true);
+      }
+
+      function applyState(state) {
+        modeState = {};
+        setTheme(state && state.theme ? state.theme : body.dataset.theme, false);
+        if (state && state.animation) {
+          animationSpeed = normalizeAnimationSpeed(state.animation.speed);
+          animationPlaying = state.animation.playing !== false;
+        }
+        if (state && state.modes && typeof state.modes === "object") {
+          const requestedMode = normalizeWorkflowMode(state.mode);
+          modeState = {
+            live: state.modes.live || {},
+            postcall: state.modes.postcall || {},
+            animatedLive: requestedMode === "animatedLive" && state.modes.live
+              ? state.modes.live
+              : state.modes.animatedLive || state.modes.live || {},
+            animatedPostcall: requestedMode === "animatedPostcall" && state.modes.postcall
+              ? state.modes.postcall
+              : state.modes.animatedPostcall || state.modes.postcall || {}
+          };
+        } else if (state) {
+          const legacyMode = normalizeWorkflowMode(state.mode);
+          modeState[legacyMode] = {
+            zoom: state.zoom,
+            world: state.world,
+            positions: state.positions
+          };
+        }
+        applyModeSnapshot(state && state.mode ? state.mode : "animatedLive");
+      }
+
+      function setInitialLayout() {
+        activeNodeIds = new Set(visibleNodes[mode]);
+        applyNodeVisibility();
+        world = { ...minCanvas };
+        nodes.forEach((node) => {
+          const point = layouts[mode][node.dataset.node] || layouts[baseMode(mode)][node.dataset.node] || layouts.live[node.dataset.node] || layouts.postcall[node.dataset.node];
+          if (!point) return;
+          node.style.left = point[0] + "px";
+          node.style.top = point[1] + "px";
+        });
+        viewport.scrollLeft = 0;
+        viewport.scrollTop = 0;
+        syncCanvasSize(true);
+        modeState[mode] = currentSnapshot();
+        syncAnimationLoop(true);
+        saveState();
+      }
+
+      function centerOf(node) {
+        return {
+          x: numericStyle(node, "left") + node.offsetWidth / 2,
+          y: numericStyle(node, "top") + node.offsetHeight / 2,
+          w: node.offsetWidth,
+          h: node.offsetHeight
+        };
+      }
+
+      function connectionPoint(from, to) {
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const halfW = from.w / 2;
+        const halfH = from.h / 2;
+        const scale = Math.max(Math.abs(dx) / halfW, Math.abs(dy) / halfH, 1);
+        return {
+          x: from.x + dx / scale,
+          y: from.y + dy / scale
+        };
+      }
+
+      function marker(type) {
+        if (type === "live") return "url(#arrow-live)";
+        if (type === "postcall") return "url(#arrow-postcall)";
+        if (type === "asr") return "url(#arrow-asr)";
+        if (type === "review") return "url(#arrow-review)";
+        return "url(#arrow-default)";
+      }
+
+      function curveFor(start, end) {
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const bend = Math.min(160, Math.max(48, Math.abs(dx) * 0.38));
+        const c1 = { x: start.x + bend * Math.sign(dx || 1), y: start.y };
+        const c2 = { x: end.x - bend * Math.sign(dx || 1), y: end.y };
+        if (Math.abs(dx) < 70) {
+          const verticalBend = Math.min(140, Math.max(52, Math.abs(dy) * 0.35));
+          c1.x = start.x;
+          c1.y = start.y + verticalBend * Math.sign(dy || 1);
+          c2.x = end.x;
+          c2.y = end.y - verticalBend * Math.sign(dy || 1);
+        }
+        return { start, c1, c2, end };
+      }
+
+      function curvePath(curve) {
+        return `M ${curve.start.x} ${curve.start.y} C ${curve.c1.x} ${curve.c1.y}, ${curve.c2.x} ${curve.c2.y}, ${curve.end.x} ${curve.end.y}`;
+      }
+
+      function pathFor(start, end) {
+        return curvePath(curveFor(start, end));
+      }
+
+      function cubicPoint(curve, amount) {
+        const t = clamp(amount, 0, 1);
+        const oneMinusT = 1 - t;
+        return {
+          x:
+            oneMinusT * oneMinusT * oneMinusT * curve.start.x +
+            3 * oneMinusT * oneMinusT * t * curve.c1.x +
+            3 * oneMinusT * t * t * curve.c2.x +
+            t * t * t * curve.end.x,
+          y:
+            oneMinusT * oneMinusT * oneMinusT * curve.start.y +
+            3 * oneMinusT * oneMinusT * t * curve.c1.y +
+            3 * oneMinusT * t * t * curve.c2.y +
+            t * t * t * curve.end.y
+        };
+      }
+
+      function edgeCurve(edge) {
+        const fromNode = byId.get(edge.from);
+        const toNode = byId.get(edge.to);
+        if (!fromNode || !toNode) return null;
+        if (!activeNodeIds.has(edge.from) || !activeNodeIds.has(edge.to)) return null;
+
+        const from = centerOf(fromNode);
+        const to = centerOf(toNode);
+        const start = connectionPoint(from, to);
+        const end = connectionPoint(to, from);
+        return curveFor(start, end);
+      }
+
+      function findEdge(from, to, label) {
+        return edges.find((edge) => {
+          if (edge.from !== from || edge.to !== to) return false;
+          return label ? edge.label === label : true;
+        });
+      }
+
+      function svgEl(name) {
+        return document.createElementNS("http://www.w3.org/2000/svg", name);
+      }
+
+      function setSvgAttrs(el, attrs) {
+        Object.entries(attrs).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            el.setAttribute(key, String(value));
+          }
+        });
+        return el;
+      }
+
+      function addSvg(name, attrs, textContent) {
+        const el = setSvgAttrs(svgEl(name), attrs);
+        el.classList.add("animated-drawn");
+        if (textContent !== undefined) {
+          el.textContent = textContent;
+        }
+        edgeLayer.appendChild(el);
+        return el;
+      }
+
+      function addRect(x, y, width, height, attrs) {
+        const safeAttrs = attrs || {};
+        return addSvg("rect", {
+          x,
+          y,
+          width,
+          height,
+          rx: safeAttrs.rx !== undefined ? safeAttrs.rx : 8,
+          ...safeAttrs
+        });
+      }
+
+      function addText(x, y, content, attrs) {
+        const safeAttrs = attrs || {};
+        return addSvg("text", {
+          x,
+          y,
+          "font-family": "Lato, Arial, sans-serif",
+          "letter-spacing": "0",
+          ...safeAttrs
+        }, content);
+      }
+
+      function addLine(x1, y1, x2, y2, attrs) {
+        const safeAttrs = attrs || {};
+        return addSvg("line", {
+          x1,
+          y1,
+          x2,
+          y2,
+          "stroke-linecap": "round",
+          ...safeAttrs
+        });
+      }
+
+      function addCircle(cx, cy, r, attrs) {
+        return addSvg("circle", { cx, cy, r, ...(attrs || {}) });
+      }
+
+      function addPill(x, y, width, height, label, color, attrs) {
+        const opacity = attrs && attrs.opacity !== undefined ? attrs.opacity : 1;
+        const fill = attrs && attrs.fill ? attrs.fill : `color-mix(in srgb, ${color} 14%, var(--bg-node))`;
+        addRect(x, y, width, height, {
+          class: "animation-chip",
+          fill,
+          stroke: color,
+          "stroke-width": 1,
+          opacity,
+          rx: height / 2
+        });
+        addText(x + width / 2, y + height / 2 + 4, label, {
+          class: "animation-chip-text",
+          fill: attrs && attrs.textFill ? attrs.textFill : color,
+          "text-anchor": "middle",
+          opacity
+        });
+      }
+
+      function addPanel(nodeId, width, height, title) {
+        const node = byId.get(nodeId);
+        if (!node || !activeNodeIds.has(nodeId)) return null;
+        const x = numericStyle(node, "left");
+        const y = numericStyle(node, "top") + node.offsetHeight + 14;
+        addRect(x, y, width, height, {
+          class: "animation-panel",
+          fill: "color-mix(in srgb, var(--bg-node) 90%, transparent)",
+          stroke: "var(--border)",
+          "stroke-width": 1
+        });
+        addText(x + 12, y + 20, title, {
+          class: "animation-panel-title",
+          fill: "var(--text-secondary)"
+        });
+        return { x, y, width, height };
+      }
+
+      function ease(value) {
+        const t = clamp(value, 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function opacityWindow(seconds, start, end, fade) {
+        const fadeSeconds = fade || 0.2;
+        return clamp(ease((seconds - start) / fadeSeconds) * (1 - ease((seconds - end + fadeSeconds) / fadeSeconds)), 0, 1);
+      }
+
+      function stageMessage(seconds, stages) {
+        return stages.find((stage) => seconds >= stage.start && seconds < stage.end) || stages[stages.length - 1];
+      }
+
+      function drawStageBanner(seconds, stages, durationSeconds) {
+        const bounds = activeNodeBounds();
+        if (!bounds) return;
+        const stage = stageMessage(seconds, stages);
+        const x = bounds.minX;
+        const y = Math.max(36, bounds.minY - 82);
+        const width = Math.max(520, Math.min(900, bounds.maxX - bounds.minX));
+        addRect(x, y, width, 48, {
+          class: "animation-stage",
+          fill: "color-mix(in srgb, var(--bg-card) 94%, transparent)",
+          stroke: "var(--border)",
+          "stroke-width": 1
+        });
+        addText(x + 16, y + 30, stage.text, {
+          class: "animation-stage-text",
+          fill: "var(--text-primary)"
+        });
+        addRect(x + width - 220, y + 20, 184, 8, {
+          class: "animation-bar-shell",
+          fill: "color-mix(in srgb, var(--bg-page) 72%, transparent)",
+          stroke: "var(--border)",
+          "stroke-width": 1,
+          rx: 4
+        });
+        addRect(x + width - 219, y + 21, 182 * clamp(seconds / durationSeconds, 0, 1), 6, {
+          fill: baseMode(mode) === "live" ? "var(--live)" : "var(--postcall)",
+          stroke: "none",
+          rx: 4
+        });
+      }
+
+      function drawBars(x, y, heights, color, amount, opacity) {
+        heights.forEach((height, index) => {
+          const active = clamp(amount - index * 0.07, 0, 1);
+          addRect(x + index * 10, y - height * active, 6, Math.max(2, height * active), {
+            class: "animation-vector",
+            fill: color,
+            stroke: "none",
+            opacity: opacity === undefined ? 0.9 : opacity,
+            rx: 2
+          });
+        });
+      }
+
+      function drawPacket(edge, seconds, start, end, color, options) {
+        const opacity = opacityWindow(seconds, start, end, 0.16);
+        if (opacity <= 0) return;
+        const curve = edgeCurve(edge);
+        if (!curve) return;
+        const progress = ease((seconds - start) / (end - start));
+        const point = cubicPoint(curve, progress);
+        const kind = options && options.kind ? options.kind : "dot";
+        const label = options && options.label ? options.label : "";
+
+        if (kind === "wave") {
+          const phase = seconds * 8;
+          const points = Array.from({ length: 17 }, (_, index) => {
+            const dx = -24 + index * 3;
+            const dy = Math.sin(index * 0.9 + phase) * 7;
+            return `${point.x + dx},${point.y + dy}`;
+          }).join(" ");
+          addSvg("polyline", {
+            class: "animation-wave",
+            points,
+            fill: "none",
+            stroke: color,
+            opacity
+          });
+          addCircle(point.x + 30, point.y, 4, { fill: color, stroke: "none", opacity });
+          return;
+        }
+
+        if (kind === "vector") {
+          drawBars(point.x - 22, point.y + 15, [16, 28, 14, 24, 19], color, 1, opacity);
+          return;
+        }
+
+        if (kind === "pill") {
+          addPill(point.x - 42, point.y - 13, 84, 26, label, color, { opacity });
+          return;
+        }
+
+        addCircle(point.x, point.y, 7, { fill: color, stroke: "none", opacity });
+      }
+
+      function drawEdgePacket(from, to, label, seconds, start, end, color, options) {
+        const edge = findEdge(from, to, label);
+        if (edge) {
+          drawPacket(edge, seconds, start, end, color, options);
+        }
+      }
+
+      function drawLiveAnimation(seconds) {
+        const stages = [
+          { start: 0, end: 1.6, text: "Twilio streams live audio frames into the speech boundary gate" },
+          { start: 1.6, end: 3.2, text: "Speech spans move forward; non-speech is dropped" },
+          { start: 3.2, end: 4.8, text: "Clean speech accumulates into a stable rolling buffer" },
+          { start: 4.8, end: 6.4, text: "One buffer forks into embedding and ASR name extraction" },
+          { start: 6.4, end: 8.3, text: "Embedding scans the active gallery and keeps threshold candidates" },
+          { start: 8.3, end: 9.9, text: "ASR name cross-check filters voice-print candidates" },
+          { start: 9.9, end: 12.1, text: "Match returns the user; mismatch stops the stream only" }
+        ];
+        drawStageBanner(seconds, stages, 12);
+        drawLivePanels(seconds);
+
+        [0.1, 0.45, 0.8, 1.15].forEach((start) => {
+          drawEdgePacket("twilio", "gate", "audio chunks", seconds, start, start + 1.1, "var(--live)", { kind: "wave" });
+        });
+        [1.7, 2.05, 2.4].forEach((start) => {
+          drawEdgePacket("gate", "buffer", "clean speech spans", seconds, start, start + 0.9, "var(--postcall)");
+        });
+        [4.45, 4.75].forEach((start) => {
+          drawEdgePacket("buffer", "embed", "query buffers", seconds, start, start + 0.9, "var(--live)", { kind: "pill", label: "buffer" });
+        });
+        drawEdgePacket("buffer", "asrLive", "recent speech context", seconds, 4.8, 6.0, "var(--asr)", { kind: "pill", label: "speech" });
+        drawEdgePacket("embed", "score", "embedding + quality", seconds, 5.75, 7.15, "var(--live)", { kind: "vector" });
+        [6.35, 6.55, 6.75].forEach((start) => {
+          drawEdgePacket("gallery", "score", "serving vectors", seconds, start, start + 0.75, "var(--purple)");
+        });
+        drawEdgePacket("score", "asrLive", "threshold crossed", seconds, 7.55, 8.3, "var(--live)", { kind: "pill", label: "threshold" });
+        drawEdgePacket("score", "liveArbiter", "candidate users", seconds, 8.0, 9.2, "var(--postcall)", { kind: "pill", label: "Sahil .82" });
+        drawEdgePacket("score", "liveArbiter", "candidate users", seconds, 8.25, 9.45, "var(--live)", { kind: "pill", label: "Rohan .79" });
+        drawEdgePacket("asrLive", "liveArbiter", "extracted name", seconds, 8.15, 8.9, "var(--asr)", { kind: "pill", label: "Sahil" });
+        drawEdgePacket("liveArbiter", "event", "candidate matches ASR name", seconds, 9.65, 10.45, "var(--postcall)", { kind: "pill", label: "Sahil" });
+        drawEdgePacket("event", "stop", "event ack", seconds, 10.35, 11.05, "var(--postcall)");
+        drawEdgePacket("liveArbiter", "stop", "threshold crossed + ASR mismatch", seconds, 9.25, 10.55, "var(--review)", { kind: "pill", label: "stop-only" });
+      }
+
+      function drawLivePanels(seconds) {
+        const gate = addPanel("gate", 230, 74, "Boundary output");
+        if (gate) {
+          addText(gate.x + 16, gate.y + 45, "speech", { class: "animation-note", fill: "var(--postcall)" });
+          addLine(gate.x + 94, gate.y + 40, gate.x + 160, gate.y + 40, { stroke: "var(--postcall)", "stroke-width": 2, "marker-end": "url(#arrow-postcall)", opacity: 0.8 });
+          addText(gate.x + 16, gate.y + 63, "non-speech", { class: "animation-note", fill: "var(--text-muted)" });
+          addLine(gate.x + 106, gate.y + 58, gate.x + 150, gate.y + 70, { stroke: "var(--text-muted)", "stroke-width": 2, "stroke-dasharray": "4 4", "marker-end": "url(#arrow-default)", opacity: 0.7 });
+          const dropOpacity = opacityWindow(seconds, 1.0, 2.9, 0.25);
+          addPill(gate.x + 156, gate.y + 54 + 14 * ease((seconds - 1) / 1.8), 48, 18, "drop", "var(--text-muted)", { opacity: dropOpacity });
+        }
+
+        const buffer = addPanel("buffer", 230, 74, "Rolling buffer");
+        if (buffer) {
+          const count = Math.floor(ease((seconds - 2.55) / 1.7) * 5);
+          for (let index = 0; index < 5; index += 1) {
+            const filled = index < count;
+            addRect(buffer.x + 16 + index * 39, buffer.y + 34, 28, 24, {
+              fill: filled ? "color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" : "color-mix(in srgb, var(--bg-page) 72%, transparent)",
+              stroke: filled ? "var(--postcall)" : "var(--border)",
+              "stroke-width": 1,
+              rx: 5
+            });
+            if (filled) {
+              addText(buffer.x + 30 + index * 39, buffer.y + 51, String(index + 1), {
+                class: "animation-chip-text",
+                fill: "var(--postcall)",
+                "text-anchor": "middle"
+              });
+            }
+          }
+          addPill(buffer.x + 62, buffer.y + 58, 108, 20, "buffer ready", "var(--live)", { opacity: opacityWindow(seconds, 4.1, 5.4, 0.2) });
+        }
+
+        const embed = addPanel("embed", 230, 74, "Embedding model");
+        if (embed) {
+          addText(embed.x + 14, embed.y + 42, "TitaNet voice-print", { class: "animation-note", fill: "var(--text-secondary)" });
+          drawBars(embed.x + 118, embed.y + 60, [16, 30, 18, 34, 22, 28, 14], "var(--live)", ease((seconds - 5) / 0.8), 0.9);
+        }
+
+        const gallery = addPanel("gallery", 230, 88, "Active gallery");
+        if (gallery) {
+          ["Sahil", "Rohan", "Amit"].forEach((name, index) => {
+            const y = gallery.y + 38 + index * 17;
+            addText(gallery.x + 14, y, name, { class: "animation-note", fill: "var(--text-secondary)" });
+            drawBars(gallery.x + 84, y + 2, [8, 13, 10, 15, 7], index === 0 ? "var(--postcall)" : index === 1 ? "var(--live)" : "var(--text-muted)", 1, 0.75);
+          });
+        }
+
+        const asr = addPanel("asrLive", 230, 74, "ASR name output");
+        if (asr) {
+          addText(asr.x + 16, asr.y + 45, "spoken name:", { class: "animation-note", fill: "var(--text-secondary)" });
+          addPill(asr.x + 114, asr.y + 29, 64, 24, "Sahil", "var(--asr)", { opacity: opacityWindow(seconds, 5.7, 9.4, 0.4) });
+        }
+
+        const score = addPanel("score", 230, 96, "Threshold scan");
+        if (score) {
+          const scan = ease((seconds - 6.55) / 1.0);
+          [
+            ["Sahil", 0.82, "var(--postcall)"],
+            ["Rohan", 0.79, "var(--live)"],
+            ["Amit", 0.62, "var(--text-muted)"]
+          ].forEach(([name, value, color], index) => {
+            const y = score.y + 38 + index * 18;
+            addText(score.x + 14, y, name, { class: "animation-note", fill: "var(--text-secondary)" });
+            addRect(score.x + 78, y - 10, 78, 9, { class: "animation-bar-shell", fill: "color-mix(in srgb, var(--bg-page) 72%, transparent)", stroke: "var(--border)", rx: 4 });
+            addRect(score.x + 79, y - 9, 76 * Number(value) * scan, 7, { fill: color, stroke: "none", rx: 4, opacity: 0.9 });
+            addText(score.x + 166, y, Number(value).toFixed(2), { class: "animation-note", fill: color });
+          });
+        }
+
+        const arbiter = addPanel("liveArbiter", 230, 96, "Voice + ASR arbiter");
+        if (arbiter) {
+          const opacity = opacityWindow(seconds, 8.35, 10.4, 0.35);
+          addText(arbiter.x + 16, arbiter.y + 39, "Sahil", { class: "animation-note", fill: "var(--text-primary)", opacity });
+          addText(arbiter.x + 78, arbiter.y + 39, "Sahil", { class: "animation-note", fill: "var(--asr)", opacity });
+          addPill(arbiter.x + 140, arbiter.y + 24, 62, 20, "match", "var(--postcall)", { opacity });
+          addText(arbiter.x + 16, arbiter.y + 63, "Rohan", { class: "animation-note", fill: "var(--text-primary)", opacity });
+          addText(arbiter.x + 78, arbiter.y + 63, "Sahil", { class: "animation-note", fill: "var(--asr)", opacity });
+          addPill(arbiter.x + 140, arbiter.y + 48, 62, 20, "reject", "var(--review)", { opacity });
+          addText(arbiter.x + 16, arbiter.y + 84, "No ASR match -> stop only", { class: "animation-note", fill: "var(--review)", opacity: Math.max(0.25, opacity) });
+        }
+      }
+
+      function drawPostcallAnimation(seconds) {
+        const stages = [
+          { start: 0, end: 1.6, text: "Completed recording enters post-call admission with target context" },
+          { start: 1.6, end: 3.2, text: "Diarization splits speaker turns and drops unsafe regions" },
+          { start: 3.2, end: 4.9, text: "Clean target-candidate turns become high-quality evidence buffers" },
+          { start: 4.9, end: 6.4, text: "Each candidate buffer becomes a speaker embedding" },
+          { start: 6.4, end: 8.2, text: "Scoring checks target rank and margin against nearest impostors" },
+          { start: 8.2, end: 9.9, text: "Admission accepts only safe, diverse, target-ranked evidence" },
+          { start: 9.9, end: 12.1, text: "Cold evidence refreshes the capped active gallery for future live calls" }
+        ];
+        drawStageBanner(seconds, stages, 12);
+        drawPostcallPanels(seconds);
+
+        [0.25, 0.55, 0.85].forEach((start) => {
+          drawEdgePacket("recording", "diarize", "completed audio", seconds, start, start + 1.1, "var(--postcall)", { kind: "pill", label: "recording" });
+        });
+        [
+          [1.7, "speaker A", "var(--live)"],
+          [1.95, "speaker B", "var(--postcall)"],
+          [2.2, "speaker C", "var(--purple)"]
+        ].forEach(([start, label, color]) => {
+          drawEdgePacket("diarize", "candidates", "speaker turns", seconds, Number(start), Number(start) + 0.9, color, { kind: "pill", label });
+        });
+        [3.7, 4.0].forEach((start) => {
+          drawEdgePacket("candidates", "embed", "candidate buffers", seconds, start, start + 0.9, "var(--postcall)", { kind: "pill", label: "candidate" });
+        });
+        drawEdgePacket("embed", "postScore", "candidate embedding", seconds, 5.65, 7.05, "var(--postcall)", { kind: "vector" });
+        [6.25, 6.5, 6.75].forEach((start) => {
+          drawEdgePacket("gallery", "postScore", "target + impostors", seconds, start, start + 0.75, "var(--purple)");
+        });
+        drawEdgePacket("postScore", "admission", "rank + margin", seconds, 7.65, 8.35, "var(--postcall)", { kind: "pill", label: "rank + margin" });
+        drawEdgePacket("admission", "cold", "accepted evidence", seconds, 9.05, 10.05, "var(--postcall)", { kind: "pill", label: "accepted" });
+        drawEdgePacket("admission", "review", "mismatch or weak evidence", seconds, 8.85, 9.85, "var(--review)", { kind: "pill", label: "quarantine" });
+        drawEdgePacket("cold", "refresh", "quality-diverse evidence", seconds, 10.15, 10.9, "var(--purple)");
+        drawEdgePacket("refresh", "gallery", "50-100/user active set", seconds, 10.75, 11.8, "var(--purple)", { kind: "pill", label: "active set" });
+      }
+
+      function drawPostcallPanels(seconds) {
+        const recording = addPanel("recording", 230, 76, "Full recording");
+        if (recording) {
+          addLine(recording.x + 16, recording.y + 44, recording.x + 206, recording.y + 44, { stroke: "var(--text-muted)", "stroke-width": 2, opacity: 0.7 });
+          Array.from({ length: 28 }, (_, index) => {
+            const x = recording.x + 18 + index * 6.5;
+            const height = 5 + (index % 5) * 2;
+            addLine(x, recording.y + 44 - height, x, recording.y + 44 + height, { stroke: "var(--postcall)", "stroke-width": 2, opacity: 0.85 });
+          });
+          addText(recording.x + 16, recording.y + 66, "target user confirmed by context", { class: "animation-note", fill: "var(--text-secondary)" });
+        }
+
+        const diarize = addPanel("diarize", 230, 86, "Diarized turns");
+        if (diarize) {
+          const amount = ease((seconds - 1.55) / 0.85);
+          [
+            [16, 42, "A", "var(--live)"],
+            [64, 34, "B", "var(--postcall)"],
+            [104, 50, "A", "var(--live)"],
+            [162, 24, "C", "var(--purple)"]
+          ].forEach(([xOffset, width, label, color]) => {
+            addRect(diarize.x + Number(xOffset), diarize.y + 38, Number(width) * amount, 16, { fill: color, stroke: "none", rx: 4, opacity: 0.88 });
+            if (amount > 0.55) {
+              addText(diarize.x + Number(xOffset) + Number(width) / 2, diarize.y + 50, String(label), { class: "animation-chip-text", fill: "var(--bg-page)", "text-anchor": "middle" });
+            }
+          });
+          addPill(diarize.x + 18, diarize.y + 60, 60, 18, "silence", "var(--text-muted)", { opacity: 0.8 });
+          addPill(diarize.x + 86, diarize.y + 60, 68, 18, "overlap", "var(--review)", { opacity: 0.8 });
+        }
+
+        const candidates = addPanel("candidates", 230, 88, "Candidate buffers");
+        if (candidates) {
+          const count = Math.floor(ease((seconds - 3.0) / 1.55) * 4);
+          ["snr", "dur", "src", "prov"].forEach((label, index) => {
+            const filled = index < count;
+            addRect(candidates.x + 16 + index * 49, candidates.y + 36, 38, 24, {
+              fill: filled ? "color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" : "color-mix(in srgb, var(--bg-page) 72%, transparent)",
+              stroke: filled ? "var(--postcall)" : "var(--border)",
+              "stroke-width": 1,
+              rx: 5
+            });
+            addText(candidates.x + 35 + index * 49, candidates.y + 52, label, {
+              class: "animation-chip-text",
+              fill: filled ? "var(--postcall)" : "var(--text-muted)",
+              "text-anchor": "middle"
+            });
+          });
+          addPill(candidates.x + 58, candidates.y + 64, 112, 20, "candidate ready", "var(--postcall)", { opacity: opacityWindow(seconds, 4.15, 5.1, 0.2) });
+        }
+
+        const embed = addPanel("embed", 230, 74, "Embedding model");
+        if (embed) {
+          addText(embed.x + 14, embed.y + 42, "TitaNet vector", { class: "animation-note", fill: "var(--text-secondary)" });
+          drawBars(embed.x + 118, embed.y + 60, [16, 29, 18, 34, 22, 30, 15], "var(--postcall)", ease((seconds - 5) / 0.85), 0.9);
+        }
+
+        const gallery = addPanel("gallery", 230, 86, "Reference gallery");
+        if (gallery) {
+          [
+            ["target", "var(--postcall)"],
+            ["near other", "var(--asr)"],
+            ["impostor", "var(--text-muted)"]
+          ].forEach(([label, color], index) => {
+            const y = gallery.y + 38 + index * 17;
+            addText(gallery.x + 14, y, label, { class: "animation-note", fill: "var(--text-secondary)" });
+            drawBars(gallery.x + 96, y + 2, [8, 13, 10, 15, 7], color, 1, 0.75);
+          });
+        }
+
+        const postScore = addPanel("postScore", 230, 92, "Rank + margin");
+        if (postScore) {
+          const scan = ease((seconds - 6.55) / 1.0);
+          [
+            ["target", 0.86, "var(--postcall)"],
+            ["nearest", 0.71, "var(--asr)"],
+            ["other", 0.54, "var(--text-muted)"]
+          ].forEach(([label, value, color], index) => {
+            const y = postScore.y + 38 + index * 17;
+            addText(postScore.x + 14, y, label, { class: "animation-note", fill: "var(--text-secondary)" });
+            addRect(postScore.x + 78, y - 10, 78, 9, { class: "animation-bar-shell", fill: "color-mix(in srgb, var(--bg-page) 72%, transparent)", stroke: "var(--border)", rx: 4 });
+            addRect(postScore.x + 79, y - 9, 76 * Number(value) * scan, 7, { fill: color, stroke: "none", rx: 4, opacity: 0.9 });
+            addText(postScore.x + 166, y, Number(value).toFixed(2), { class: "animation-note", fill: color });
+          });
+          addPill(postScore.x + 76, postScore.y + 72, 82, 18, "margin +0.15", "var(--postcall)", { opacity: scan });
+        }
+
+        const admission = addPanel("admission", 230, 92, "Admission checks");
+        if (admission) {
+          const opacity = opacityWindow(seconds, 7.85, 9.7, 0.35);
+          ["rank", "quality", "diverse", "spread"].forEach((label, index) => {
+            addPill(admission.x + 18 + (index % 2) * 92, admission.y + 26 + Math.floor(index / 2) * 25, 78, 20, label, "var(--postcall)", { opacity });
+          });
+          addPill(admission.x + 76, admission.y + 70, 78, 18, "accept", "var(--postcall)", { opacity });
+        }
+
+        const cold = addPanel("cold", 230, 54, "Cold evidence DB");
+        if (cold) {
+          addText(cold.x + 14, cold.y + 42, "source, time range, quality, version", { class: "animation-note", fill: "var(--text-secondary)" });
+        }
+
+        const refresh = addPanel("refresh", 230, 54, "Gallery refresh");
+        if (refresh) {
+          addText(refresh.x + 14, refresh.y + 42, "select diverse 50-100/user set", { class: "animation-note", fill: "var(--text-secondary)" });
+        }
+
+        const review = addPanel("review", 230, 54, "Review hold");
+        if (review) {
+          addText(review.x + 14, review.y + 42, "weak margin / low quality / ambiguity", { class: "animation-note", fill: "var(--review)" });
+        }
+      }
+
+      function clearAnimationLayer() {
+        Array.from(edgeLayer.querySelectorAll(".animated-drawn")).forEach((el) => el.remove());
+      }
+
+      function drawAnimationLayer(elapsedMs) {
+        clearAnimationLayer();
+        if (!isAnimatedMode(mode)) return;
+        const seconds = (elapsedMs % animationDurationMs) / 1000;
+        if (baseMode(mode) === "live") {
+          drawLiveAnimation(seconds);
+        } else {
+          drawPostcallAnimation(seconds);
+        }
+      }
+
+      function syncAnimationControls() {
+        const animated = isAnimatedMode(mode);
+        animationControls.classList.toggle("hidden", !animated);
+        animationSpeedSelect.disabled = !animated;
+        animationToggle.disabled = !animated;
+        animationRestart.disabled = !animated;
+        animationSpeedSelect.value = String(animationSpeed);
+        animationToggle.textContent = animationPlaying ? "Stop" : "Start";
+        animationToggle.setAttribute("aria-pressed", animationPlaying ? "true" : "false");
+      }
+
+      function pauseAnimation() {
+        animationPlaying = false;
+        animationResumeElapsed = lastAnimationElapsed;
+        animationResumeTimestamp = 0;
+        if (animationFrameId !== null) {
+          window.cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+        drawAnimationLayer(lastAnimationElapsed);
+        syncAnimationControls();
+        saveState();
+      }
+
+      function resumeAnimation() {
+        animationPlaying = true;
+        animationResumeElapsed = lastAnimationElapsed;
+        animationResumeTimestamp = 0;
+        syncAnimationControls();
+        syncAnimationLoop(false);
+        saveState();
+      }
+
+      function toggleAnimationPlayback() {
+        if (!isAnimatedMode(mode)) return;
+        if (animationPlaying) {
+          pauseAnimation();
+        } else {
+          resumeAnimation();
+        }
+      }
+
+      function restartAnimation() {
+        if (!isAnimatedMode(mode)) return;
+        animationPlaying = true;
+        lastAnimationElapsed = 0;
+        animationResumeElapsed = 0;
+        animationResumeTimestamp = 0;
+        lastAnimationPaint = 0;
+        drawAnimationLayer(0);
+        syncAnimationControls();
+        syncAnimationLoop(false);
+        saveState();
+      }
+
+      function setAnimationSpeed(nextSpeed) {
+        animationSpeed = normalizeAnimationSpeed(nextSpeed);
+        animationSpeedSelect.value = String(animationSpeed);
+        animationResumeElapsed = lastAnimationElapsed;
+        animationResumeTimestamp = 0;
+        syncAnimationLoop(false);
+        saveState();
+      }
+
+      function stopAnimationLoop() {
+        if (animationFrameId !== null) {
+          window.cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+        animationResumeTimestamp = 0;
+        animationResumeElapsed = 0;
+        lastAnimationPaint = 0;
+        lastAnimationElapsed = 0;
+        clearAnimationLayer();
+        syncAnimationControls();
+      }
+
+      function animationTick(timestamp) {
+        if (!isAnimatedMode(mode)) {
+          stopAnimationLoop();
+          return;
+        }
+        if (!animationPlaying) {
+          animationFrameId = null;
+          drawAnimationLayer(lastAnimationElapsed);
+          return;
+        }
+        if (!animationResumeTimestamp) {
+          animationResumeTimestamp = timestamp;
+        }
+        lastAnimationElapsed = (animationResumeElapsed + (timestamp - animationResumeTimestamp) * animationSpeed) % animationDurationMs;
+        if (timestamp - lastAnimationPaint > 33) {
+          drawAnimationLayer(lastAnimationElapsed);
+          lastAnimationPaint = timestamp;
+        }
+        animationFrameId = window.requestAnimationFrame(animationTick);
+      }
+
+      function syncAnimationLoop(reset) {
+        if (!isAnimatedMode(mode)) {
+          stopAnimationLoop();
+          return;
+        }
+        syncAnimationControls();
+        if (reset) {
+          animationResumeTimestamp = 0;
+          animationResumeElapsed = 0;
+          lastAnimationElapsed = 0;
+          lastAnimationPaint = 0;
+          drawAnimationLayer(0);
+        }
+        if (!animationPlaying) {
+          if (animationFrameId !== null) {
+            window.cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+          }
+          drawAnimationLayer(lastAnimationElapsed);
+          return;
+        }
+        if (animationFrameId === null) {
+          animationFrameId = window.requestAnimationFrame(animationTick);
+        }
+      }
+
+      function drawEdges() {
+        Array.from(edgeLayer.querySelectorAll(".drawn, .animated-drawn")).forEach((el) => el.remove());
+        edges.forEach((edge) => {
+          if (!edge.modes.includes(baseMode(mode))) return;
+          const curve = edgeCurve(edge);
+          if (!curve) return;
+          const path = svgEl("path");
+          path.setAttribute("class", `drawn edge-path ${edge.type || "default"}`);
+          path.setAttribute("d", curvePath(curve));
+          path.setAttribute("marker-end", marker(edge.type));
+          edgeLayer.appendChild(path);
+
+          const text = svgEl("text");
+          text.setAttribute("class", "drawn edge-label");
+          const midpoint = cubicPoint(curve, 0.5);
+          text.setAttribute("x", String(midpoint.x));
+          text.setAttribute("y", String(midpoint.y - 8));
+          text.setAttribute("text-anchor", "middle");
+          text.textContent = edge.label;
+          edgeLayer.appendChild(text);
+        });
+        if (isAnimatedMode(mode)) {
+          drawAnimationLayer(lastAnimationElapsed);
+        }
+      }
+
+      function numericStyle(node, prop) {
+        const value = Number.parseFloat(node.style[prop]);
+        return Number.isFinite(value) ? value : 0;
+      }
+
+      function shiftGraph(dx, dy) {
+        if (!dx && !dy) return;
+        world.width += Math.max(dx, 0);
+        world.height += Math.max(dy, 0);
+        nodes.forEach((node) => {
+          node.style.left = numericStyle(node, "left") + dx + "px";
+          node.style.top = numericStyle(node, "top") + dy + "px";
+        });
+        viewport.scrollLeft += dx * zoom;
+        viewport.scrollTop += dy * zoom;
+        syncCanvasSize(false);
+      }
+
+      function growCanvasFor(node, x, y) {
+        let dx = 0;
+        let dy = 0;
+        if (x < roamPadding) dx = roamPadding - x;
+        if (y < roamPadding) dy = roamPadding - y;
+        if (dx || dy) {
+          shiftGraph(dx, dy);
+          x += dx;
+          y += dy;
+        }
+
+        const requiredWidth = x + node.offsetWidth + roamPadding;
+        const requiredHeight = y + node.offsetHeight + roamPadding;
+        if (requiredWidth > world.width) {
+          world.width = Math.ceil(requiredWidth);
+        }
+        if (requiredHeight > world.height) {
+          world.height = Math.ceil(requiredHeight);
+        }
+        syncCanvasSize(false);
+        return { x, y };
+      }
+
+      function startDrag(event) {
+        const node = event.currentTarget;
+        const rect = node.getBoundingClientRect();
+        drag = {
+          node,
+          offsetX: (event.clientX - rect.left) / zoom,
+          offsetY: (event.clientY - rect.top) / zoom
+        };
+        node.classList.add("dragging");
+        node.setPointerCapture(event.pointerId);
+      }
+
+      function moveDrag(event) {
+        if (!drag) return;
+        const node = drag.node;
+        const canvasRect = canvas.getBoundingClientRect();
+        const next = growCanvasFor(
+          node,
+          (event.clientX - canvasRect.left) / zoom - drag.offsetX,
+          (event.clientY - canvasRect.top) / zoom - drag.offsetY
+        );
+        node.style.left = next.x + "px";
+        node.style.top = next.y + "px";
+        drawEdges();
+      }
+
+      function setWorkflowMode(nextMode) {
+        modeState[mode] = currentSnapshot();
+        applyModeSnapshot(nextMode);
+        saveState();
+      }
+
+      function setZoom(nextZoom, anchorEvent) {
+        const next = clamp(Math.round(nextZoom * 100) / 100, minZoom, maxZoom);
+        if (next === zoom) return;
+        const viewportRect = viewport.getBoundingClientRect();
+        const anchorX = anchorEvent ? anchorEvent.clientX - viewportRect.left : viewport.clientWidth / 2;
+        const anchorY = anchorEvent ? anchorEvent.clientY - viewportRect.top : viewport.clientHeight / 2;
+        const centerX = (viewport.scrollLeft + anchorX) / zoom;
+        const centerY = (viewport.scrollTop + anchorY) / zoom;
+        zoom = next;
+        syncCanvasSize(false);
+        viewport.scrollLeft = centerX * zoom - anchorX;
+        viewport.scrollTop = centerY * zoom - anchorY;
+        drawEdges();
+        saveState();
+      }
+
+      function activeNodeBounds() {
+        const visible = nodes.filter((node) => activeNodeIds.has(node.dataset.node));
+        if (!visible.length) return null;
+        return visible.reduce((bounds, node) => {
+          const left = numericStyle(node, "left");
+          const top = numericStyle(node, "top");
+          const right = left + node.offsetWidth;
+          const bottom = top + node.offsetHeight;
+          return {
+            minX: Math.min(bounds.minX, left),
+            minY: Math.min(bounds.minY, top),
+            maxX: Math.max(bounds.maxX, right),
+            maxY: Math.max(bounds.maxY, bottom)
+          };
+        }, {
+          minX: Infinity,
+          minY: Infinity,
+          maxX: -Infinity,
+          maxY: -Infinity
+        });
+      }
+
+      function fitActiveWorkflow() {
+        const bounds = activeNodeBounds();
+        if (!bounds) return;
+        const width = Math.max(1, bounds.maxX - bounds.minX);
+        const height = Math.max(1, bounds.maxY - bounds.minY);
+        const sidePadding = 96;
+        const topPadding = 170;
+        const bottomPadding = 150;
+        const usableWidth = Math.max(320, viewport.clientWidth - sidePadding * 2);
+        const usableHeight = Math.max(260, viewport.clientHeight - topPadding - bottomPadding);
+        zoom = clamp(
+          Math.floor(Math.min(usableWidth / width, usableHeight / height, maxZoom) * 100) / 100,
+          minZoom,
+          maxZoom
+        );
+        syncCanvasSize(false);
+
+        const centerX = (bounds.minX + bounds.maxX) / 2;
+        const centerY = (bounds.minY + bounds.maxY) / 2;
+        viewport.scrollLeft = Math.max(0, centerX * zoom - viewport.clientWidth / 2);
+        viewport.scrollTop = Math.max(0, centerY * zoom - (topPadding + usableHeight / 2));
+        drawEdges();
+        saveState();
+      }
+
+      function endDrag(event) {
+        if (!drag) return;
+        drag.node.classList.remove("dragging");
+        try {
+          drag.node.releasePointerCapture(event.pointerId);
+        } catch (error) {
+          // Pointer capture may already be released by the browser.
+        }
+        drag = null;
+        saveState();
+      }
+
+      function downloadBakedHtml() {
+        saveState();
+        const state = collectState();
+        const clone = document.documentElement.cloneNode(true);
+        const oldState = clone.querySelector("#bakedGraphState");
+        if (oldState) oldState.remove();
+        const stateScript = document.createElement("script");
+        stateScript.id = "bakedGraphState";
+        stateScript.type = "application/json";
+        stateScript.textContent = JSON.stringify(state, null, 2).replace(/</g, "\\u003c");
+        const bodyClone = clone.querySelector("body");
+        const firstScript = bodyClone.querySelector("script");
+        bodyClone.insertBefore(stateScript, firstScript);
+
+        const blob = new Blob(["<!doctype html>\n", clone.outerHTML], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "call_center_live_postcall_workflows_baked.html";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      nodes.forEach((node) => {
+        node.addEventListener("pointerdown", startDrag);
+        node.addEventListener("pointermove", moveDrag);
+        node.addEventListener("pointerup", endDrag);
+        node.addEventListener("pointercancel", endDrag);
+      });
+
+      themeToggle.addEventListener("click", () => {
+        const next = body.dataset.theme === "dark" ? "light" : "dark";
+        setTheme(next, true);
+        saveState();
+      });
+
+      workflowMode.addEventListener("change", (event) => {
+        setWorkflowMode(event.target.value);
+      });
+      zoomOut.addEventListener("click", () => setZoom(zoom - zoomStep));
+      zoomIn.addEventListener("click", () => setZoom(zoom + zoomStep));
+      fitView.addEventListener("click", fitActiveWorkflow);
+      downloadHtml.addEventListener("click", downloadBakedHtml);
+      animationSpeedSelect.addEventListener("change", (event) => {
+        setAnimationSpeed(event.target.value);
+      });
+      animationToggle.addEventListener("click", toggleAnimationPlayback);
+      animationRestart.addEventListener("click", restartAnimation);
+      viewport.addEventListener("wheel", (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        setZoom(zoom + (event.deltaY < 0 ? zoomStep : -zoomStep), event);
+      }, { passive: false });
+      resetLayout.addEventListener("click", setInitialLayout);
+      window.addEventListener("resize", drawEdges);
+      applyState(readBakedState() || loadStoredState() || { mode: "animatedLive", zoom: 1, world: minCanvas, positions: layouts.animatedLive });
+    })();
+  </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+
+
+</body></html>
