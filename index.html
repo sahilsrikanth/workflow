@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Call Center Speaker Identity Graph</title>
@@ -1189,6 +1190,48 @@
       line-height: 1.12rem;
     }
 
+    .node details {
+      margin-top: var(--space-2);
+    }
+
+    .node details > summary {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 0;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      user-select: none;
+      list-style: none;
+    }
+
+    .node details > summary::-webkit-details-marker { display: none; }
+
+    .node details > summary::before {
+      content: "\25B8"; /* ▸ */
+      display: inline-block;
+      color: var(--text-muted);
+      transition: transform 140ms ease;
+    }
+
+    .node details[open] > summary::before {
+      transform: rotate(90deg);
+    }
+
+    .node details > summary:hover {
+      color: var(--text-primary);
+    }
+
+    .node details > p {
+      margin: var(--space-2) 0 0 0;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
     .io {
       display: grid;
       gap: 5px;
@@ -1272,8 +1315,8 @@
       }
     }
   </style>
-<style type="text/css" id="mytempCss">._8mqQwQ { display: none; } ._1TWLMK.icF5zO { opacity: 0.01; }</style></head>
-<body data-theme="light">
+</head>
+<body data-theme="dark">
   <main class="page">
     <section class="graph-shell" aria-label="Draggable directed workflow graph">
       <div class="graph-toolbar">
@@ -1283,21 +1326,21 @@
           <p class="toolbar-subtitle">Drag nodes, compare flows, and run animated walkthroughs.</p>
         </div>
         <div class="toolbar-controls">
-          <label class="control-group flow-control mode-animated-postcall" id="workflowControl" for="workflowMode">
+          <label class="control-group flow-control mode-animated-live" id="workflowControl" for="workflowMode">
             <span class="control-label">Flow</span>
             <select class="select" id="workflowMode">
-              <option value="animatedLive" selected="">Animated live-call</option>
+              <option value="animatedLive" selected>Animated live-call</option>
               <option value="animatedPostcall">Animated post-call</option>
             </select>
           </label>
-          <div class="control-group" id="animationControls" aria-label="Animation controls">
+          <div class="control-group hidden" id="animationControls" aria-label="Animation controls">
             <label class="animation-speed-control" for="animationSpeed">
               <span class="control-label">Speed</span>
               <select class="select" id="animationSpeed">
                 <option value="0.25">0.25x</option>
                 <option value="0.5">0.5x</option>
                 <option value="0.75">0.75x</option>
-                <option value="1" selected="">1x</option>
+                <option value="1" selected>1x</option>
                 <option value="1.25">1.25x</option>
                 <option value="1.5">1.5x</option>
                 <option value="1.75">1.75x</option>
@@ -1312,14 +1355,14 @@
           </div>
           <div class="control-group" aria-label="Zoom controls">
             <button class="button compact" id="zoomOut" type="button" aria-label="Zoom out">-</button>
-            <span class="zoom-readout" id="zoomReadout">50%</span>
+            <span class="zoom-readout" id="zoomReadout">100%</span>
             <button class="button compact" id="zoomIn" type="button" aria-label="Zoom in">+</button>
             <button class="button" id="fitView" type="button" aria-label="Fit active workflow to view">Fit</button>
           </div>
         </div>
         <div class="toolbar-actions">
           <button class="button" id="downloadHtml" type="button">Download</button>
-          <button class="button" id="themeToggle" type="button">Dark theme</button>
+          <button class="button" id="themeToggle" type="button">Light theme</button>
           <button class="button" id="resetLayout" type="button">Reset</button>
         </div>
         <div class="legend toolbar-legend">
@@ -1333,8 +1376,8 @@
       </div>
 
       <div class="graph-viewport" id="graphViewport">
-        <div class="graph-space" id="graphSpace" style="width: 2166.02px; height: 1346.5px;">
-        <div class="graph-canvas" id="graphCanvas" style="width: 4332.05px; height: 2693px; transform: scale(0.5);">
+        <div class="graph-space" id="graphSpace">
+        <div class="graph-canvas" id="graphCanvas">
           <svg class="edges" id="edgeLayer" aria-hidden="true">
             <defs>
               <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
@@ -1353,167 +1396,176 @@
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-review)"></path>
               </marker>
             </defs>
-          <path class="drawn edge-path postcall" d="M 830 778.0084890749556 C 990 778.0084890749556, 1137.48 931.6935109250444, 1297.48 931.6935109250444" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="1063.74" y="846.851" text-anchor="middle">completed audio</text><path class="drawn edge-path postcall" d="M 1527.48 892.090799031477 C 1597.02 892.090799031477, 1640.94 768.909200968523, 1710.48 768.909200968523" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="1618.9799999999998" y="822.5" text-anchor="middle">speaker turns</text><path class="drawn edge-path postcall" d="M 1938.2210714285713 783 C 1987.8517857142856 783, 2019.1975 889, 2068.8282142857142 889" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="2003.5246428571427" y="828" text-anchor="middle">candidate buffers</text><path class="drawn edge-path postcall" d="M 2285.48 1053.8346303501946 C 2393.4 1053.8346303501946, 2461.56 1257.1653696498054, 2569.48 1257.1653696498054" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="2427.48" y="1147.5" text-anchor="middle">candidate embedding</text><path class="drawn edge-path default" d="M 2704.914131736527 1749 C 2704.914131736527 1644, 2689.9440718562873 1554, 2689.9440718562873 1449" marker-end="url(#arrow-default)"></path><text class="drawn edge-label" x="2697.4291017964074" y="1591" text-anchor="middle">target + impostors</text><path class="drawn edge-path postcall" d="M 2569.48 1340.4556852886792 C 2409.48 1340.4556852886792, 1515.49 1350.5443147113208, 1355.49 1350.5443147113208" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="1962.485" y="1337.4999999999998" text-anchor="middle">rank + margin</text><path class="drawn edge-path postcall" d="M 1239.4621074380166 1451 C 1239.4621074380166 1553.55, 1236.4352479338843 1641.45, 1236.4352479338843 1744" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="1237.9486776859505" y="1589.5" text-anchor="middle">accepted evidence</text><path class="drawn edge-path review" d="M 1355.49 1402.4782020628631 C 1485.8262 1402.4782020628631, 1568.1438 1554.5217979371369, 1698.48 1554.5217979371369" marker-end="url(#arrow-review)"></path><text class="drawn edge-label" x="1526.9850000000001" y="1470.5" text-anchor="middle">mismatch or weak evidence</text><path class="drawn edge-path postcall" d="M 1350.49 1835.7610699326895 C 1510.49 1835.7610699326895, 1841.48 1837.2389300673105, 2001.48 1837.2389300673105" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="1675.9850000000001" y="1828.5000000000002" text-anchor="middle">quality-diverse evidence</text><path class="drawn edge-path postcall" d="M 2231.48 1838.0817875210791 C 2369.42 1838.0817875210791, 2456.54 1839.9182124789209, 2594.48 1839.9182124789209" marker-end="url(#arrow-postcall)"></path><text class="drawn edge-label" x="2412.98" y="1831" text-anchor="middle">50-100/user active set</text><rect x="600" y="518" width="900" height="48" rx="8" class="animation-stage animated-drawn" fill="color-mix(in srgb, var(--bg-card) 94%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="616" y="548" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-stage-text animated-drawn" fill="var(--text-primary)">Scoring checks target rank and margin against nearest impostors</text><rect x="1280" y="538" width="184" height="8" rx="4" class="animation-bar-shell animated-drawn" fill="color-mix(in srgb, var(--bg-page) 72%, transparent)" stroke="var(--border)" stroke-width="1"></rect><rect x="1281" y="539" width="100.475375" height="6" rx="4" fill="var(--postcall)" stroke="none" class="animated-drawn"></rect><rect x="600" y="845.702" width="230" height="76" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="612" y="865.702" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Full recording</text><line x1="616" y1="889.702" x2="806" y2="889.702" stroke-linecap="round" stroke="var(--text-muted)" stroke-width="2" opacity="0.7" class="animated-drawn"></line><line x1="618" y1="884.702" x2="618" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="624.5" y1="882.702" x2="624.5" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="631" y1="880.702" x2="631" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="637.5" y1="878.702" x2="637.5" y2="900.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="644" y1="876.702" x2="644" y2="902.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="650.5" y1="884.702" x2="650.5" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="657" y1="882.702" x2="657" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="663.5" y1="880.702" x2="663.5" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="670" y1="878.702" x2="670" y2="900.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="676.5" y1="876.702" x2="676.5" y2="902.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="683" y1="884.702" x2="683" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="689.5" y1="882.702" x2="689.5" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="696" y1="880.702" x2="696" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="702.5" y1="878.702" x2="702.5" y2="900.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="709" y1="876.702" x2="709" y2="902.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="715.5" y1="884.702" x2="715.5" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="722" y1="882.702" x2="722" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="728.5" y1="880.702" x2="728.5" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="735" y1="878.702" x2="735" y2="900.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="741.5" y1="876.702" x2="741.5" y2="902.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="748" y1="884.702" x2="748" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="754.5" y1="882.702" x2="754.5" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="761" y1="880.702" x2="761" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="767.5" y1="878.702" x2="767.5" y2="900.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="774" y1="876.702" x2="774" y2="902.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="780.5" y1="884.702" x2="780.5" y2="894.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="787" y1="882.702" x2="787" y2="896.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><line x1="793.5" y1="880.702" x2="793.5" y2="898.702" stroke-linecap="round" stroke="var(--postcall)" stroke-width="2" opacity="0.85" class="animated-drawn"></line><text x="616" y="911.702" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">target user confirmed by context</text><rect x="1297.48" y="1075" width="230" height="86" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="1309.48" y="1095" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Diarized turns</text><rect x="1313.48" y="1113" width="42" height="16" rx="4" fill="var(--live)" stroke="none" opacity="0.88" class="animated-drawn"></rect><text x="1334.48" y="1125" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--bg-page)" text-anchor="middle">A</text><rect x="1361.48" y="1113" width="34" height="16" rx="4" fill="var(--postcall)" stroke="none" opacity="0.88" class="animated-drawn"></rect><text x="1378.48" y="1125" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--bg-page)" text-anchor="middle">B</text><rect x="1401.48" y="1113" width="50" height="16" rx="4" fill="var(--live)" stroke="none" opacity="0.88" class="animated-drawn"></rect><text x="1426.48" y="1125" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--bg-page)" text-anchor="middle">A</text><rect x="1459.48" y="1113" width="24" height="16" rx="4" fill="var(--purple)" stroke="none" opacity="0.88" class="animated-drawn"></rect><text x="1471.48" y="1125" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--bg-page)" text-anchor="middle">C</text><rect x="1315.48" y="1135" width="60" height="18" rx="9" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--text-muted) 14%, var(--bg-node))" stroke="var(--text-muted)" stroke-width="1" opacity="0.8"></rect><text x="1345.48" y="1148" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--text-muted)" text-anchor="middle" opacity="0.8">silence</text><rect x="1383.48" y="1135" width="68" height="18" rx="9" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--review) 14%, var(--bg-node))" stroke="var(--review)" stroke-width="1" opacity="0.8"></rect><text x="1417.48" y="1148" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--review)" text-anchor="middle" opacity="0.8">overlap</text><rect x="1710.48" y="797" width="230" height="88" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="1722.48" y="817" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Candidate buffers</text><rect x="1726.48" y="833" width="38" height="24" rx="5" fill="color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" class="animated-drawn"></rect><text x="1745.48" y="849" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle">snr</text><rect x="1775.48" y="833" width="38" height="24" rx="5" fill="color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" class="animated-drawn"></rect><text x="1794.48" y="849" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle">dur</text><rect x="1824.48" y="833" width="38" height="24" rx="5" fill="color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" class="animated-drawn"></rect><text x="1843.48" y="849" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle">src</text><rect x="1873.48" y="833" width="38" height="24" rx="5" fill="color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" class="animated-drawn"></rect><text x="1892.48" y="849" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle">prov</text><rect x="1768.48" y="861" width="112" height="20" rx="10" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1824.48" y="875" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">candidate ready</text><rect x="2055.48" y="1068" width="230" height="74" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="2067.48" y="1088" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Embedding model</text><text x="2069.48" y="1110" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">TitaNet vector</text><rect x="2173.48" y="1112" width="6" height="16" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2183.48" y="1101.03" width="6" height="26.97" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2193.48" y="1112.52" width="6" height="15.48" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2203.48" y="1101.14" width="6" height="26.86" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2213.48" y="1112.16" width="6" height="15.84" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2223.48" y="1108.5" width="6" height="19.499999999999996" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2233.48" y="1119.3" width="6" height="8.7" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.9"></rect><rect x="2594.48" y="1946" width="230" height="86" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="2606.48" y="1966" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Reference gallery</text><text x="2608.48" y="1984" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">target</text><rect x="2690.48" y="1978" width="6" height="8" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.75"></rect><rect x="2700.48" y="1973.91" width="6" height="12.09" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.75"></rect><rect x="2710.48" y="1977.4" width="6" height="8.6" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.75"></rect><rect x="2720.48" y="1974.15" width="6" height="11.850000000000001" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.75"></rect><rect x="2730.48" y="1980.96" width="6" height="5.04" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="0.75"></rect><text x="2608.48" y="2001" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">near other</text><rect x="2690.48" y="1995" width="6" height="8" rx="2" class="animation-vector animated-drawn" fill="var(--asr)" stroke="none" opacity="0.75"></rect><rect x="2700.48" y="1990.91" width="6" height="12.09" rx="2" class="animation-vector animated-drawn" fill="var(--asr)" stroke="none" opacity="0.75"></rect><rect x="2710.48" y="1994.4" width="6" height="8.6" rx="2" class="animation-vector animated-drawn" fill="var(--asr)" stroke="none" opacity="0.75"></rect><rect x="2720.48" y="1991.15" width="6" height="11.850000000000001" rx="2" class="animation-vector animated-drawn" fill="var(--asr)" stroke="none" opacity="0.75"></rect><rect x="2730.48" y="1997.96" width="6" height="5.04" rx="2" class="animation-vector animated-drawn" fill="var(--asr)" stroke="none" opacity="0.75"></rect><text x="2608.48" y="2018" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">impostor</text><rect x="2690.48" y="2012" width="6" height="8" rx="2" class="animation-vector animated-drawn" fill="var(--text-muted)" stroke="none" opacity="0.75"></rect><rect x="2700.48" y="2007.91" width="6" height="12.09" rx="2" class="animation-vector animated-drawn" fill="var(--text-muted)" stroke="none" opacity="0.75"></rect><rect x="2710.48" y="2011.4" width="6" height="8.6" rx="2" class="animation-vector animated-drawn" fill="var(--text-muted)" stroke="none" opacity="0.75"></rect><rect x="2720.48" y="2008.15" width="6" height="11.850000000000001" rx="2" class="animation-vector animated-drawn" fill="var(--text-muted)" stroke="none" opacity="0.75"></rect><rect x="2730.48" y="2014.96" width="6" height="5.04" rx="2" class="animation-vector animated-drawn" fill="var(--text-muted)" stroke="none" opacity="0.75"></rect><rect x="2569.48" y="1463" width="230" height="92" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="2581.48" y="1483" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Rank + margin</text><text x="2583.48" y="1501" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">target</text><rect x="2647.48" y="1491" width="78" height="9" rx="4" class="animation-bar-shell animated-drawn" fill="color-mix(in srgb, var(--bg-page) 72%, transparent)" stroke="var(--border)"></rect><rect x="2648.48" y="1492" width="1.0410113937924963" height="7" rx="4" fill="var(--postcall)" stroke="none" opacity="0.9" class="animated-drawn"></rect><text x="2735.48" y="1501" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--postcall)">0.86</text><text x="2583.48" y="1518" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">nearest</text><rect x="2647.48" y="1508" width="78" height="9" rx="4" class="animation-bar-shell animated-drawn" fill="color-mix(in srgb, var(--bg-page) 72%, transparent)" stroke="var(--border)"></rect><rect x="2648.48" y="1509" width="0.859439639061247" height="7" rx="4" fill="var(--asr)" stroke="none" opacity="0.9" class="animated-drawn"></rect><text x="2735.48" y="1518" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--asr)">0.71</text><text x="2583.48" y="1535" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">other</text><rect x="2647.48" y="1525" width="78" height="9" rx="4" class="animation-bar-shell animated-drawn" fill="color-mix(in srgb, var(--bg-page) 72%, transparent)" stroke="var(--border)"></rect><rect x="2648.48" y="1526" width="0.6536583170324979" height="7" rx="4" fill="var(--text-muted)" stroke="none" opacity="0.9" class="animated-drawn"></rect><text x="2735.48" y="1535" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-muted)">0.54</text><rect x="2645.48" y="1535" width="82" height="18" rx="9" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0.015927346906249945"></rect><text x="2686.48" y="1548" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0.015927346906249945">margin +0.15</text><rect x="1125.49" y="1465" width="230" height="92" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="1137.49" y="1485" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Admission checks</text><rect x="1143.49" y="1491" width="78" height="20" rx="10" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1182.49" y="1505" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">rank</text><rect x="1235.49" y="1491" width="78" height="20" rx="10" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1274.49" y="1505" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">quality</text><rect x="1143.49" y="1516" width="78" height="20" rx="10" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1182.49" y="1530" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">diverse</text><rect x="1235.49" y="1516" width="78" height="20" rx="10" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1274.49" y="1530" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">spread</text><rect x="1201.49" y="1535" width="78" height="18" rx="9" class="animation-chip animated-drawn" fill="color-mix(in srgb, var(--postcall) 14%, var(--bg-node))" stroke="var(--postcall)" stroke-width="1" opacity="0"></rect><text x="1240.49" y="1548" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-chip-text animated-drawn" fill="var(--postcall)" text-anchor="middle" opacity="0">accept</text><rect x="1120.49" y="1941" width="230" height="54" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="1132.49" y="1961" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Cold evidence DB</text><text x="1134.49" y="1983" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">source, time range, quality, version</text><rect x="2001.48" y="1943" width="230" height="54" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="2013.48" y="1963" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Gallery refresh</text><text x="2015.48" y="1985" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--text-secondary)">select diverse 50-100/user set</text><rect x="1698.48" y="1711" width="230" height="54" rx="8" class="animation-panel animated-drawn" fill="color-mix(in srgb, var(--bg-node) 90%, transparent)" stroke="var(--border)" stroke-width="1"></rect><text x="1710.48" y="1731" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-panel-title animated-drawn" fill="var(--text-secondary)">Review hold</text><text x="1712.48" y="1753" font-family="Lato, Arial, sans-serif" letter-spacing="0" class="animation-note animated-drawn" fill="var(--review)">weak margin / low quality / ambiguity</text><rect x="2480.969470199336" y="1230.8164009863747" width="6" height="16" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="1"></rect><rect x="2490.969470199336" y="1220.7764009863747" width="6" height="26.04" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="1"></rect><rect x="2500.969470199336" y="1234.7764009863747" width="6" height="12.04" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="1"></rect><rect x="2510.969470199336" y="1227.8564009863746" width="6" height="18.96" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="1"></rect><rect x="2520.969470199336" y="1233.1364009863746" width="6" height="13.68" rx="2" class="animation-vector animated-drawn" fill="var(--postcall)" stroke="none" opacity="1"></rect><circle cx="2697.4403293359114" cy="1599.1462499820836" r="7" fill="var(--purple)" stroke="none" opacity="1" class="animated-drawn"></circle><circle cx="2704.681586860967" cy="1725.9871066086455" r="7" fill="var(--purple)" stroke="none" opacity="0.8757740859985332" class="animated-drawn"></circle></svg>
+          </svg>
 
-          <article class="node live hidden" data-node="twilio" tabindex="0" aria-hidden="true" style="left: 1248.48px; top: 782px;">
+          <article class="node live" data-node="twilio" tabindex="0">
             <div class="node-title"><h3>Twilio Media Stream</h3><span class="node-code">L1</span></div>
-            <p>Receives live call chunks with call, dealer, department, stream session, and correlation context.</p>
+            <details><summary>Details</summary><p>WebSocket receiver speaking Twilio Media Streams protocol (μ-law 8 kHz, 20 ms chunks). Same handler <code>_handle_twilio_stream</code> backs both <code>/twilio-stream</code> (real Twilio) and <code>/ws/browser-stream</code> (browser mock UI). Difference is only whether diagnostic events are echoed back to the client.</p></details>
             <div class="io">
-              <div class="io-row"><b>In</b><span>Live audio frames</span></div>
-              <div class="io-row"><b>Out</b><span>Ordered chunk stream</span></div>
+              <div class="io-row"><b>In</b><span>Twilio Media event=start/media/stop</span></div>
+              <div class="io-row"><b>Out</b><span>Ordered μ-law chunk stream</span></div>
             </div>
           </article>
 
-          <article class="node live hidden" data-node="gate" tabindex="0" aria-hidden="true" style="left: 1518.48px; top: 782px;">
+          <article class="node live" data-node="gate" tabindex="0">
             <div class="node-title"><h3>Speech and Boundary Gate</h3><span class="node-code">L2</span></div>
-            <p>Drops silence, music, ringing, and call-control regions before any identity work starts.</p>
+            <details><summary>Details</summary><p>Drops silence, music, ringing, and call-control regions before any identity work starts.</p></details>
             <div class="io">
               <div class="io-row"><b>In</b><span>Ordered chunk stream</span></div>
               <div class="io-row"><b>Out</b><span>Clean speech spans</span></div>
             </div>
           </article>
 
-          <article class="node live hidden" data-node="buffer" tabindex="0" aria-hidden="true" style="left: 1788.48px; top: 782px;">
+          <article class="node live" data-node="buffer" tabindex="0">
             <div class="node-title"><h3>Rolling Buffer Builder</h3><span class="node-code">L3</span></div>
-            <p>Builds stable 3-4 second evidence windows without crossing speaker or control boundaries.</p>
+            <details><summary>Details</summary><p>Builds stable 3-4 second evidence windows without crossing speaker or control boundaries.</p></details>
             <div class="io">
               <div class="io-row"><b>In</b><span>Clean speech spans</span></div>
               <div class="io-row"><b>Out</b><span>Live query buffers</span></div>
             </div>
           </article>
 
-          <article class="node live" data-node="embed" tabindex="0" aria-hidden="false" style="left: 2055.48px; top: 889px;">
+          <article class="node live" data-node="embed" tabindex="0">
             <div class="node-title"><h3>Embed Query Buffer</h3><span class="node-code">E1</span></div>
-            <p>Converts each evidence buffer into the serving voice-print vector using the current model version.</p>
+            <details><summary>Details</summary><p>Converts each evidence buffer into the serving voice-print vector using the current model version.</p></details>
             <div class="io">
               <div class="io-row"><b>In</b><span>Live or post-call buffer</span></div>
               <div class="io-row"><b>Out</b><span>Embedding + quality</span></div>
             </div>
           </article>
 
-          <article class="node store" data-node="gallery" tabindex="0" aria-hidden="false" style="left: 2594.48px; top: 1749px;">
+          <article class="node store" data-node="gallery" tabindex="0">
             <div class="node-title"><h3>Active Gallery</h3><span class="node-code">S1</span></div>
-            <p>Serving set capped at 50-100 embeddings per user. Brute-force scoring stays practical at this scale.</p>
+            <details><summary>Details</summary><p>MongoDB <code>active_set</code> — capped at 50 <b>recording-average</b> prototypes per user. Each prototype is the L2-normalized, quality-weighted mean of all quality-passing cold buffers for one recording; k-Center is run over these recording-averages and the top-50 replace the previous entry. Loaded once at live-matcher startup into a torch tensor for O(N) cosine at match time. <code>LIVE_ACTIVE_SOURCE</code> env var (or <code>/api/active-source</code>) can switch to legacy buffer-level active_set at runtime.</p></details>
             <div class="io">
-              <div class="io-row"><b>In</b><span>Refreshed accepted evidence</span></div>
-              <div class="io-row"><b>Out</b><span>Per-user gallery vectors</span></div>
+              <div class="io-row"><b>In</b><span>Recording-avg k-Center output</span></div>
+              <div class="io-row"><b>Out</b><span>Per-user prototype vectors</span></div>
             </div>
           </article>
 
-          <article class="node live hidden" data-node="score" tabindex="0" aria-hidden="true" style="left: 2318.48px; top: 982px;">
+          <article class="node live" data-node="score" tabindex="0">
             <div class="node-title"><h3>Voice-print Threshold Candidates</h3><span class="node-code">E2</span></div>
-            <p>Scores the query against the active gallery and keeps every user whose score crosses the live threshold.</p>
+            <details><summary>Details</summary><p>Scores the query against the active gallery and keeps every user whose score crosses the live threshold.</p></details>
             <div class="io">
               <div class="io-row"><b>In</b><span>Embedding + gallery</span></div>
               <div class="io-row"><b>Out</b><span>Candidate users above threshold</span></div>
             </div>
           </article>
 
-          <article class="node asr hidden" data-node="asrLive" tabindex="0" aria-hidden="true" style="left: 2058.48px; top: 982px;">
+          <article class="node asr" data-node="asrLive" tabindex="0">
             <div class="node-title"><h3>ASR Name Extractor</h3><span class="node-code">A1</span></div>
-            <p>Runs after the voice-print threshold is crossed and extracts the spoken agent name from recent speech context.</p>
+            <details><summary>Details</summary><p>Runs <b>continuously in parallel</b> with voice-matching. AssemblyAI Universal streaming transcript feeds <code>AgentNameDetector</code>: alias-regex over the gallery roster produces name candidates, then a MiniLM (<code>sentence-transformers/all-MiniLM-L6-v2</code>) intent classifier gates each candidate to only fire on true <code>agent_self_intro</code> utterances. Rule-based fallback if MiniLM is unavailable.</p></details>
             <div class="io">
-              <div class="io-row"><b>In</b><span>Threshold trigger + recent speech</span></div>
-              <div class="io-row"><b>Out</b><span>Extracted name or unknown</span></div>
+              <div class="io-row"><b>In</b><span>AssemblyAI turn payloads</span></div>
+              <div class="io-row"><b>Out</b><span>AgentNameDetection (name + interval)</span></div>
             </div>
           </article>
 
-          <article class="node live hidden" data-node="liveArbiter" tabindex="0" aria-hidden="true" style="left: 1788.48px; top: 982px;">
-            <div class="node-title"><h3>Live Confidence Arbiter</h3><span class="node-code">D1</span></div>
-            <p>If an above-threshold voice-print candidate matches the ASR name, return that user. If none match, stop the stream.</p>
+          <article class="node live" data-node="liveArbiter" tabindex="0">
+            <div class="node-title"><h3>Voice-Text Fusion</h3><span class="node-code">D1</span></div>
+            <details><summary>Details</summary><p><b>Strict voice-first</b> fusion in <code>evaluate_voice_text_fusion</code>: when a name arrives, look up the best passed voice match overlapping the detection interval. If <code>voice_top-1.slug == text_slug</code> emit <code>voice_text_match</code> → auto-ID + stop. If they disagree emit <code>voice_text_mismatch</code> → <code>AgentNameReviewRequired</code> (human review flag, not silent misID). If voice hasn't yet crossed τ, park the detection and re-run fusion on each new voice-match window. <b>Voice-only fallback</b>: if no name is ever detected but voice crosses τ, fire at the first no-name end-of-turn using <code>best_scored_passed_match</code> (highest-scoring passed match across the whole call).</p></details>
             <div class="io">
-              <div class="io-row"><b>In</b><span>Threshold candidates + ASR name</span></div>
-              <div class="io-row"><b>Out</b><span>Matched user or stop</span></div>
+              <div class="io-row"><b>In</b><span>Voice windows + name detections</span></div>
+              <div class="io-row"><b>Out</b><span>voice_text_match / _mismatch / voice-only fallback</span></div>
             </div>
           </article>
 
-          <article class="node live hidden" data-node="event" tabindex="0" aria-hidden="true" style="left: 1518.48px; top: 982px;">
+          <article class="node live" data-node="event" tabindex="0">
             <div class="node-title"><h3>Identity Event</h3><span class="node-code">L4</span></div>
-            <p>Publishes CALL_SPEAKER_IDENTIFIED to Kafka or RMQ with UUIDs, scores, margins, evidence count, and model versions.</p>
+            <details><summary>Details</summary><p>Publishes CALL_SPEAKER_IDENTIFIED to Kafka or RMQ with UUIDs, scores, margins, evidence count, and model versions.</p></details>
             <div class="io">
               <div class="io-row"><b>In</b><span>Accepted decision</span></div>
               <div class="io-row"><b>Out</b><span>Event without audio or embeddings</span></div>
             </div>
           </article>
 
-          <article class="node live hidden" data-node="stop" tabindex="0" aria-hidden="true" style="left: 1248.48px; top: 982px;">
+          <article class="node live" data-node="stop" tabindex="0">
             <div class="node-title"><h3>Stop Stream</h3><span class="node-code">L5</span></div>
-            <p>Stops after a returned identity or after threshold candidates fail to match the ASR-extracted name.</p>
+            <details><summary>Details</summary><p>Stops after a returned identity or after threshold candidates fail to match the ASR-extracted name.</p></details>
             <div class="io">
               <div class="io-row"><b>In</b><span>Identity event or ASR mismatch</span></div>
               <div class="io-row"><b>Out</b><span>Closed Twilio processing</span></div>
             </div>
           </article>
 
-          <article class="node postcall" data-node="recording" tabindex="0" aria-hidden="false" style="left: 600px; top: 648.702px;">
+          <article class="node postcall" data-node="recording" tabindex="0">
             <div class="node-title"><h3>Completed Recording</h3><span class="node-code">P1</span></div>
-            <p>Starts a post-call job with recording URI and expected target user from routing, report, or CRM context.</p>
+            <details><summary>Details</summary><p>Starts a post-call job with recording URI and expected target user from routing, report, or CRM context.</p></details>
             <div class="io">
               <div class="io-row"><b>In</b><span>Recording + target hint</span></div>
               <div class="io-row"><b>Out</b><span>Post-call admission job</span></div>
             </div>
           </article>
 
-          <article class="node postcall" data-node="diarize" tabindex="0" aria-hidden="false" style="left: 1297.48px; top: 878px;">
+          <article class="node postcall" data-node="diarize" tabindex="0">
             <div class="node-title"><h3>Diarize and Segment</h3><span class="node-code">P2</span></div>
-            <p>Splits speakers, removes unsafe regions, and keeps time-range provenance for candidate evidence.</p>
+            <details><summary>Details</summary><p>Splits speakers, removes unsafe regions, and keeps time-range provenance for candidate evidence.</p></details>
             <div class="io">
               <div class="io-row"><b>In</b><span>Completed recording</span></div>
               <div class="io-row"><b>Out</b><span>Speaker turns + provenance</span></div>
             </div>
           </article>
 
-          <article class="node postcall" data-node="candidates" tabindex="0" aria-hidden="false" style="left: 1710.48px; top: 600px;">
-            <div class="node-title"><h3>Candidate Buffers</h3><span class="node-code">P3</span></div>
-            <p>Builds high-quality target-candidate buffers with duration, SNR, source, and row-aligned quality metadata.</p>
+          <article class="node postcall" data-node="gptSelect" tabindex="0">
+            <div class="node-title"><h3>Agent-segment select</h3><span class="node-code">P3</span></div>
+            <details><summary>Details</summary><p>gpt-5-mini reads the diarized transcript and returns the subset of turn IDs that belong to the agent. If the model returns an empty selection, the pipeline aborts with HTTP 422 rather than falling back to embedding every turn (which would push customer voice into the agent's cold pool).</p></details>
             <div class="io">
-              <div class="io-row"><b>In</b><span>Speaker turns</span></div>
-              <div class="io-row"><b>Out</b><span>Admission candidates</span></div>
+              <div class="io-row"><b>In</b><span>All diarized turns + text</span></div>
+              <div class="io-row"><b>Out</b><span>Agent-turn IDs (or abort)</span></div>
             </div>
           </article>
 
-          <article class="node postcall" data-node="postScore" tabindex="0" aria-hidden="false" style="left: 2569.48px; top: 1230px;">
-            <div class="node-title"><h3>Post-call Voice-print Check</h3><span class="node-code">P4</span></div>
-            <p>Each candidate must rank the expected target first and keep strong margin over the nearest impostor.</p>
+          <article class="node postcall" data-node="candidates" tabindex="0">
+            <div class="node-title"><h3>Agent buffers</h3><span class="node-code">P4</span></div>
+            <details><summary>Details</summary><p>Slices only the gpt-selected agent turns into overlapping 3-second buffers via <code>embed_v2.build_units_prov</code>. Each buffer carries provenance (src_turn_ids, start, end) so post-hoc audit is possible.</p></details>
             <div class="io">
-              <div class="io-row"><b>In</b><span>Candidate embedding + gallery</span></div>
-              <div class="io-row"><b>Out</b><span>Target rank + impostor margin</span></div>
+              <div class="io-row"><b>In</b><span>Agent-turn audio</span></div>
+              <div class="io-row"><b>Out</b><span>3s buffers + provenance</span></div>
             </div>
           </article>
 
-          <article class="node postcall" data-node="admission" tabindex="0" aria-hidden="false" style="left: 1125.49px; top: 1252px;">
-            <div class="node-title"><h3>Admission Arbiter</h3><span class="node-code">D2</span></div>
-            <p>Admits evidence only when voice-print target rank, margin, quality, diversity, and recording spread are safe.</p>
+          <article class="node postcall" data-node="squim" tabindex="0">
+            <div class="node-title"><h3>SQUIM quality gate</h3><span class="node-code">P5</span></div>
+            <details><summary>Details</summary><p>Each buffer is scored by torchaudio SQUIM_OBJECTIVE for STOI / PESQ / SI-SDR. Buffers below the gate (STOI 0.85 · PESQ 2.0 · SI-SDR 10) are dropped <b>before</b> the TitaNet embed call, so no compute is wasted on rejects and no low-quality embeddings ever hit MongoDB.</p></details>
             <div class="io">
-              <div class="io-row"><b>In</b><span>Voice-print rank + evidence quality</span></div>
-              <div class="io-row"><b>Out</b><span>Accept, quarantine, or reject</span></div>
+              <div class="io-row"><b>In</b><span>3s buffers + audio</span></div>
+              <div class="io-row"><b>Out</b><span>Passing buffers only</span></div>
             </div>
           </article>
 
-          <article class="node store" data-node="cold" tabindex="0" aria-hidden="false" style="left: 1120.49px; top: 1744px;">
+          <article class="node postcall" data-node="dedup" tabindex="0">
+            <div class="node-title"><h3>Near-exact dedup</h3><span class="node-code">D2</span></div>
+            <details><summary>Details</summary><p>Filters candidate embeddings against the user's existing cold pool <b>and</b> against earlier candidates in the same batch. Any candidate with cosine ≥ 0.98 to something already kept is dropped. Not a voice-print check — same user, same audio path — just a defensive filter against literal duplicates.</p></details>
+            <div class="io">
+              <div class="io-row"><b>In</b><span>New embeddings + user cold</span></div>
+              <div class="io-row"><b>Out</b><span>Non-duplicate embeddings</span></div>
+            </div>
+          </article>
+
+          <article class="node store" data-node="cold" tabindex="0">
             <div class="node-title"><h3>Cold Evidence DB</h3><span class="node-code">S2</span></div>
-            <p>Stores accepted evidence with source URI, recording UUID, time range, quality, method, and admission version.</p>
+            <details><summary>Details</summary><p>Stores accepted evidence with source URI, recording UUID, time range, quality, method, and admission version.</p></details>
             <div class="io">
               <div class="io-row"><b>In</b><span>Accepted candidate evidence</span></div>
               <div class="io-row"><b>Out</b><span>Auditable user evidence</span></div>
             </div>
           </article>
 
-          <article class="node review" data-node="review" tabindex="0" aria-hidden="false" style="left: 1698.48px; top: 1514px;">
-            <div class="node-title"><h3>Review or Quarantine</h3><span class="node-code">R1</span></div>
-            <p>Captures weak margin, low quality, target/impostor ambiguity, duplicate evidence, or possible profile contamination.</p>
+          <article class="node review" data-node="review" tabindex="0">
+            <div class="node-title"><h3>Post-call abort</h3><span class="node-code">R1</span></div>
+            <details><summary>Details</summary><p>Enrollment stops when gpt-5-mini finds no agent segments in the diarized transcript. Returns HTTP 422 rather than falling back to embedding every turn, which would silently push customer voice into the agent's cold pool.</p></details>
             <div class="io">
-              <div class="io-row"><b>In</b><span>Ambiguous decisions</span></div>
-              <div class="io-row"><b>Out</b><span>Human ear-check or reject</span></div>
+              <div class="io-row"><b>In</b><span>Empty agent-segment selection</span></div>
+              <div class="io-row"><b>Out</b><span>Error to caller · no writes</span></div>
             </div>
           </article>
 
-          <article class="node store" data-node="refresh" tabindex="0" aria-hidden="false" style="left: 2001.48px; top: 1746px;">
-            <div class="node-title"><h3>Gallery Refresh Job</h3><span class="node-code">S3</span></div>
-            <p>Rebuilds each user's serving set from cold evidence by quality, margin, diversity, recency, and recording spread.</p>
+          <article class="node store" data-node="refresh" tabindex="0">
+            <div class="node-title"><h3>Recording-avg k-Center rebuild</h3><span class="node-code">S3</span></div>
+            <details><summary>Details</summary><p>On every successful enrollment (and via <code>scripts/recompute_mongo_active.py</code> for bulk changes), <code>promote_user_active</code> loads the user's quality-passing cold buffers, groups by <code>recording_id</code>, computes a quality-weighted mean per recording (L2-normalized), then runs Gonzalez k-Center over the <b>recording-averages</b> and takes the top 50. Active gallery is <b>replaced</b> via <code>write_active_set</code> — prior membership has no influence, no floor. Policy: <code>recording_kcenter_v1</code>.</p></details>
             <div class="io">
-              <div class="io-row"><b>In</b><span>Cold accepted evidence</span></div>
-              <div class="io-row"><b>Out</b><span>Capped active gallery</span></div>
+              <div class="io-row"><b>In</b><span>Quality-passing cold (grouped by recording_id)</span></div>
+              <div class="io-row"><b>Out</b><span>Active gallery · cap 50 · recording-avg</span></div>
             </div>
           </article>
         </div>
@@ -1535,17 +1587,17 @@
             <b>Diarization</b>
             <span>AssemblyAI speaker diarization: turn and speaker segmentation for post-call evidence.</span>
           </div>
-          <div class="tooling-card asr" title="AssemblyAI-style name extraction is used only in live flow after voice-print threshold crossing.">
+          <div class="tooling-card asr" title="Live flow only: AssemblyAI Universal streaming transcript feeds an alias-regex name matcher gated by a MiniLM intent classifier. Runs in parallel with voice-matching, not after it.">
             <b>ASR name check</b>
-            <span>AssemblyAI-style name extraction: live cross-check after threshold crossing.</span>
+            <span>AssemblyAI streaming + MiniLM intent gate on agent_self_intro. Runs in parallel with voice-match.</span>
           </div>
           <div class="tooling-card" title="SQUIM objective metrics estimate STOI, PESQ, and SI-SDR so poor audio can be rejected or deprioritized.">
             <b>Audio quality</b>
             <span>SQUIM objective metrics: STOI, PESQ, SI-SDR for admission quality.</span>
           </div>
-          <div class="tooling-card storage" title="Cosine scoring compares query embeddings against the capped active gallery. Cold DB stores accepted evidence; active gallery serves 50 to 100 vectors per user.">
+          <div class="tooling-card storage" title="Torch cosine vs MongoDB active_set. Active is rebuilt by recording-avg k-Center (quality-weighted mean per recording, then k-Center over averages, cap 50). Cold is append-only, quality-passing only.">
             <b>Scoring &amp; DB</b>
-            <span>Cosine scoring against active gallery; cold DB stores accepted evidence.</span>
+            <span>Torch cosine vs MongoDB active_set (recording-avg k-Center, cap 50). Cold is append-only, quality-passing.</span>
           </div>
           <div class="tooling-card" title="Kafka or RabbitMQ carries CALL_SPEAKER_IDENTIFIED without raw audio, full embeddings, tokens, or customer PII.">
             <b>Events</b>
@@ -1571,16 +1623,16 @@
             </div>
           </header>
           <div class="workflow-stage">
-            <video class="workflow-video active" id="liveWorkflowVideo" controls="" muted="" loop="" playsinline="" preload="metadata" poster="assets/workflow_live_poster.png" aria-label="Live workflow explainer video">
+            <video class="workflow-video active" id="liveWorkflowVideo" controls muted loop playsinline preload="metadata" poster="assets/workflow_live_poster.png" aria-label="Live workflow explainer video">
               <source src="assets/workflow_live_explainer.mp4" type="video/mp4">
             </video>
-            <video class="workflow-video" id="postWorkflowVideo" controls="" muted="" loop="" playsinline="" preload="metadata" poster="assets/workflow_postcall_poster.png" aria-label="Post-call workflow explainer video">
+            <video class="workflow-video" id="postWorkflowVideo" controls muted loop playsinline preload="metadata" poster="assets/workflow_postcall_poster.png" aria-label="Post-call workflow explainer video">
               <source src="assets/workflow_postcall_explainer.mp4" type="video/mp4">
             </video>
 
             <svg class="workflow-svg" id="liveWorkflowSvg" viewBox="0 0 1120 500" role="img" aria-labelledby="liveWorkflowTitle liveWorkflowDesc">
               <title id="liveWorkflowTitle">Live call workflow</title>
-              <desc id="liveWorkflowDesc">Live voice streams are windowed, converted into embeddings with the NVIDIA TitaNet model, checked with ASR context, scanned against the active voice DB, scored for confidence, and returned as a prediction or stopped.</desc>
+              <desc id="liveWorkflowDesc">Twilio media stream (μ-law 8 kHz, 20 ms chunks; same handler backs /twilio-stream and /ws/browser-stream) is windowed and embedded with TitaNet-large; embeddings are matched against the MongoDB active_set (recording-avg k-Center, cap 50) via cached torch cosine. In parallel, AssemblyAI Universal transcripts feed an alias-regex name matcher gated by a MiniLM intent classifier that flags agent_self_intro utterances. Strict voice-first fusion: voice_top-1 slug must equal text slug for auto-ID (voice_text_match), otherwise emits review_required (voice_text_mismatch). If voice hasn't crossed τ yet, park the detection and re-run fusion on subsequent windows. If no name is ever detected but voice crosses τ, fire voice-only fallback at the first no-name end-of-turn using best_scored_passed_match.</desc>
               <defs>
                 <marker id="wfArrowLive" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
                   <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-live)"></path>
@@ -1596,13 +1648,13 @@
               <g aria-hidden="true">
                 <path class="wf-wave" d="M 44 44 C 58 24, 72 64, 86 44 S 114 24, 128 44 S 156 64, 170 44"></path>
                 <circle class="wf-motion-dot live" r="5">
-                  <animateMotion dur="5.2s" repeatCount="indefinite" path="M 68 100 H 980 C 980 205, 805 205, 805 275 H 980 V 400"></animateMotion>
+                  <animateMotion dur="5.4s" repeatCount="indefinite" path="M 68 100 H 805 V 350 H 905"></animateMotion>
                 </circle>
                 <circle class="wf-motion-dot live" r="5">
-                  <animateMotion begin="1.25s" dur="5.2s" repeatCount="indefinite" path="M 68 100 H 980 C 980 205, 805 205, 805 275 H 980 V 400"></animateMotion>
+                  <animateMotion begin="1.35s" dur="5.4s" repeatCount="indefinite" path="M 68 100 H 805 V 350 H 905"></animateMotion>
                 </circle>
                 <circle class="wf-motion-dot asr" r="4.5">
-                  <animateMotion begin="0.8s" dur="4.6s" repeatCount="indefinite" path="M 280 135 C 280 190, 630 190, 630 240 H 805"></animateMotion>
+                  <animateMotion begin="0.8s" dur="4.8s" repeatCount="indefinite" path="M 68 275 H 455 V 350 H 730"></animateMotion>
                 </circle>
                 <rect class="wf-window-slice" style="--delay: 0s" x="218" y="148" width="24" height="10" rx="3"></rect>
                 <rect class="wf-window-slice" style="--delay: 0.22s" x="247" y="148" width="24" height="10" rx="3"></rect>
@@ -1613,109 +1665,125 @@
                 <rect class="wf-vector-bar" style="--delay: 0.28s" x="431" y="144" width="6" height="25" rx="2"></rect>
                 <rect class="wf-vector-bar" style="--delay: 0.42s" x="444" y="144" width="6" height="25" rx="2"></rect>
                 <rect class="wf-vector-bar" style="--delay: 0.56s" x="457" y="144" width="6" height="25" rx="2"></rect>
-                <circle class="wf-db-ring" style="--delay: 0s" cx="805" cy="100" r="24"></circle>
-                <circle class="wf-db-ring" style="--delay: 0.72s" cx="805" cy="100" r="24"></circle>
-                <circle class="wf-db-ring" style="--delay: 1.44s" cx="805" cy="100" r="24"></circle>
-                <rect class="wf-score-shell" x="744" y="319" width="118" height="14" rx="5"></rect>
-                <rect class="wf-score-fill" x="747" y="322" width="112" height="8" rx="4"></rect>
-                <circle class="wf-result-pulse" cx="980" cy="275" r="34"></circle>
-                <circle class="wf-result-pulse" style="--delay: 0.8s" cx="980" cy="400" r="34"></circle>
+                <circle class="wf-db-ring" style="--delay: 0s" cx="630" cy="100" r="24"></circle>
+                <circle class="wf-db-ring" style="--delay: 0.72s" cx="630" cy="100" r="24"></circle>
+                <circle class="wf-db-ring" style="--delay: 1.44s" cx="630" cy="100" r="24"></circle>
+                <rect class="wf-score-shell" x="744" y="149" width="118" height="14" rx="5"></rect>
+                <rect class="wf-score-fill" x="747" y="152" width="112" height="8" rx="4"></rect>
+                <circle class="wf-result-pulse" cx="980" cy="400" r="34"></circle>
+                <circle class="wf-result-pulse" style="--delay: 0.8s" cx="805" cy="400" r="34"></circle>
               </g>
 
+              <!-- Voice branch (row 1): START -> WINDOWS -> EMBED -> GALLERY -> SCORE -->
               <path class="wf-edge live" d="M 180 100 H 205" marker-end="url(#wfArrowLive)"></path>
               <path class="wf-edge live" d="M 355 100 H 380" marker-end="url(#wfArrowLive)"></path>
               <path class="wf-edge live" d="M 530 100 H 555" marker-end="url(#wfArrowLive)"></path>
               <path class="wf-edge live" d="M 705 100 H 730" marker-end="url(#wfArrowLive)"></path>
-              <path class="wf-edge live" d="M 880 100 H 905" marker-end="url(#wfArrowLive)"></path>
-              <path class="wf-edge asr" d="M 280 135 C 280 190, 630 190, 630 240" marker-end="url(#wfArrowLiveAsr)"></path>
-              <path class="wf-edge live" d="M 980 135 C 980 205, 805 205, 805 240" marker-end="url(#wfArrowLive)"></path>
-              <path class="wf-edge asr" d="M 705 275 H 730" marker-end="url(#wfArrowLiveAsr)"></path>
-              <path class="wf-edge live" d="M 880 275 H 905" marker-end="url(#wfArrowLive)"></path>
-              <path class="wf-edge live" d="M 980 310 V 365" marker-end="url(#wfArrowLive)"></path>
-              <path class="wf-edge review" d="M 805 310 C 805 360, 900 350, 955 365" marker-end="url(#wfArrowLiveReview)"></path>
 
-              <path class="wf-flow live" style="--delay: 0s" d="M 180 100 H 205"></path>
-              <path class="wf-flow live" style="--delay: 0.2s" d="M 355 100 H 380"></path>
-              <path class="wf-flow live" style="--delay: 0.4s" d="M 530 100 H 555"></path>
-              <path class="wf-flow live" style="--delay: 0.6s" d="M 705 100 H 730"></path>
-              <path class="wf-flow live" style="--delay: 0.8s" d="M 880 100 H 905"></path>
-              <path class="wf-flow asr" style="--delay: 1s" d="M 280 135 C 280 190, 630 190, 630 240"></path>
-              <path class="wf-flow live" style="--delay: 1.05s" d="M 980 135 C 980 205, 805 205, 805 240"></path>
-              <path class="wf-flow asr" style="--delay: 1.25s" d="M 705 275 H 730"></path>
-              <path class="wf-flow live" style="--delay: 1.45s" d="M 880 275 H 905"></path>
-              <path class="wf-flow live" style="--delay: 1.65s" d="M 980 310 V 365"></path>
-              <path class="wf-flow review" style="--delay: 1.65s" d="M 805 310 C 805 360, 900 350, 955 365"></path>
+              <!-- Name branch (row 2): ASR -> INTENT -> NAME -->
+              <path class="wf-edge asr" d="M 180 275 H 205" marker-end="url(#wfArrowLiveAsr)"></path>
+              <path class="wf-edge asr" d="M 355 275 H 380" marker-end="url(#wfArrowLiveAsr)"></path>
+              <path class="wf-edge asr" d="M 530 275 H 555" marker-end="url(#wfArrowLiveAsr)"></path>
 
-              <text class="wf-label" x="250" y="180">same audio window</text>
-              <text class="wf-label" x="744" y="222">DB candidates</text>
-              <text class="wf-label" x="555" y="218">ASR name context</text>
-              <text class="wf-label" x="820" y="366">low or mismatch stops</text>
+              <!-- Convergence into FUSION -->
+              <path class="wf-edge live" d="M 805 135 C 805 220, 630 300, 630 365" marker-end="url(#wfArrowLive)"></path>
+              <path class="wf-edge asr"  d="M 630 310 V 365" marker-end="url(#wfArrowLiveAsr)"></path>
 
+              <!-- Fusion outputs: terminal (right), pending (loop-back), review (down-right) -->
+              <path class="wf-edge live"   d="M 705 400 H 905" marker-end="url(#wfArrowLive)"></path>
+              <path class="wf-edge asr"    d="M 555 400 C 460 400, 460 200, 380 200" marker-end="url(#wfArrowLiveAsr)"></path>
+              <path class="wf-edge review" d="M 630 435 C 720 460, 850 460, 905 435" marker-end="url(#wfArrowLiveReview)"></path>
+
+              <!-- Animated flow overlays (order matches edge order for timing) -->
+              <path class="wf-flow live" style="--delay: 0s"    d="M 180 100 H 205"></path>
+              <path class="wf-flow live" style="--delay: 0.18s" d="M 355 100 H 380"></path>
+              <path class="wf-flow live" style="--delay: 0.36s" d="M 530 100 H 555"></path>
+              <path class="wf-flow live" style="--delay: 0.54s" d="M 705 100 H 730"></path>
+              <path class="wf-flow asr"  style="--delay: 0s"    d="M 180 275 H 205"></path>
+              <path class="wf-flow asr"  style="--delay: 0.18s" d="M 355 275 H 380"></path>
+              <path class="wf-flow asr"  style="--delay: 0.36s" d="M 530 275 H 555"></path>
+              <path class="wf-flow live" style="--delay: 0.72s" d="M 805 135 C 805 220, 630 300, 630 365"></path>
+              <path class="wf-flow asr"  style="--delay: 0.72s" d="M 630 310 V 365"></path>
+              <path class="wf-flow live"   style="--delay: 1.05s" d="M 705 400 H 905"></path>
+              <path class="wf-flow asr"    style="--delay: 1.20s" d="M 555 400 C 460 400, 460 200, 380 200"></path>
+              <path class="wf-flow review" style="--delay: 1.35s" d="M 630 435 C 720 460, 850 460, 905 435"></path>
+
+              <!-- Explanatory labels -->
+              <text class="wf-label" x="600" y="172">cap = 50 · torch cosine</text>
+              <text class="wf-label" x="450" y="360">turn-scoped cross-check</text>
+              <text class="wf-label" x="440" y="248">pending: keep both streams</text>
+              <text class="wf-label" x="720" y="480">review: weak or contradictory</text>
+
+              <!-- Row 1: voice branch (y=65) -->
               <g style="--delay: 0s">
                 <rect class="wf-node live" x="30" y="65" width="150" height="70" rx="8"></rect>
                 <text class="wf-small" x="45" y="88">START</text>
-                <text class="wf-title" x="45" y="110">Incoming stream</text>
-                <text class="wf-caption" x="45" y="128">Twilio voice frames</text>
+                <text class="wf-title" x="45" y="110">Twilio stream</text>
+                <text class="wf-caption" x="45" y="128">μ-law 8 kHz mono</text>
               </g>
-              <g style="--delay: 0.25s">
+              <g style="--delay: 0.2s">
                 <rect class="wf-node live" x="205" y="65" width="150" height="70" rx="8"></rect>
                 <text class="wf-small" x="220" y="88">WINDOWS</text>
-                <text class="wf-title" x="220" y="110">Audio windows</text>
-                <text class="wf-caption" x="220" y="128">Window by window</text>
+                <text class="wf-title" x="220" y="110">3 s buffers</text>
+                <text class="wf-caption" x="220" y="128">resample → 16 kHz</text>
               </g>
-              <g style="--delay: 0.5s">
+              <g style="--delay: 0.4s">
                 <rect class="wf-node live" x="380" y="65" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="395" y="88">MODEL</text>
-                <text class="wf-title" x="395" y="110">TitaNet model</text>
-                <text class="wf-caption" x="395" y="128">Speaker embedding</text>
+                <text class="wf-small" x="395" y="88">EMBED</text>
+                <text class="wf-title" x="395" y="110">TitaNet-large</text>
+                <text class="wf-caption" x="395" y="128">192-d unit vector</text>
               </g>
-              <g style="--delay: 0.75s">
-                <rect class="wf-node live" x="555" y="65" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="570" y="88">EMBED</text>
-                <text class="wf-title" x="570" y="110">Window vector</text>
-                <text class="wf-caption" x="570" y="128">Embedding + quality</text>
+              <g style="--delay: 0.6s">
+                <rect class="wf-node store" x="555" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="570" y="88">GALLERY</text>
+                <text class="wf-title" x="570" y="110">MongoDB active_set</text>
+                <text class="wf-caption" x="570" y="128">cap 50 · rec-avg k-Center</text>
               </g>
-              <g style="--delay: 1s">
-                <rect class="wf-node store" x="730" y="65" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="745" y="88">DB</text>
-                <text class="wf-title" x="745" y="110">Voice DB scan</text>
-                <text class="wf-caption" x="745" y="128">Active gallery</text>
+              <g style="--delay: 0.8s">
+                <rect class="wf-node live" x="730" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="745" y="88">SCORE</text>
+                <text class="wf-title" x="745" y="110">Max cos per user</text>
+                <text class="wf-caption" x="745" y="128">threshold τ</text>
               </g>
-              <g style="--delay: 1.25s">
-                <rect class="wf-node live" x="905" y="65" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="920" y="88">MATCH</text>
-                <text class="wf-title" x="920" y="110">Top matches</text>
-                <text class="wf-caption" x="920" y="128">Users + scores</text>
+
+              <!-- Row 2: name branch (y=240) -->
+              <g style="--delay: 0s">
+                <rect class="wf-node asr" x="30" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="45" y="263">TRANSCRIPT</text>
+                <text class="wf-title" x="45" y="285">AssemblyAI stream</text>
+                <text class="wf-caption" x="45" y="303">partial + final turns</text>
               </g>
-              <g style="--delay: 1.45s">
-                <rect class="wf-node asr" x="555" y="240" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="570" y="263">CROSS-CHECK</text>
-                <text class="wf-title" x="570" y="285">ASR context</text>
-                <text class="wf-caption" x="570" y="303">Name from speech</text>
+              <g style="--delay: 0.2s">
+                <rect class="wf-node asr" x="205" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="220" y="263">INTENT</text>
+                <text class="wf-title" x="220" y="285">MiniLM classify</text>
+                <text class="wf-caption" x="220" y="303">+ rule fallback</text>
               </g>
-              <g style="--delay: 1.65s">
-                <rect class="wf-node live" x="730" y="240" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="745" y="263">CONFIDENCE</text>
-                <text class="wf-title" x="745" y="285">Score gate</text>
-                <text class="wf-caption" x="745" y="303">Voice + ASR check</text>
+              <g style="--delay: 0.4s">
+                <rect class="wf-node asr" x="380" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="395" y="263">NAME</text>
+                <text class="wf-title" x="395" y="285">Candidate + interval</text>
+                <text class="wf-caption" x="395" y="303">should_stop = true</text>
               </g>
-              <g style="--delay: 1.85s">
-                <rect class="wf-node live" x="905" y="240" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="920" y="263">PREDICT</text>
-                <text class="wf-title" x="920" y="285">Prediction</text>
-                <text class="wf-caption" x="920" y="303">Return matched user</text>
+
+              <!-- Row 3: fusion + terminals (y=365) -->
+              <g style="--delay: 1.0s">
+                <rect class="wf-node live" x="555" y="365" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="570" y="388">FUSION</text>
+                <text class="wf-title" x="570" y="410">Strict voice-first</text>
+                <text class="wf-caption" x="570" y="428">voice_top1 == text_slug ?</text>
               </g>
-              <g style="--delay: 2.05s">
+              <g style="--delay: 1.15s">
                 <rect class="wf-end live" x="905" y="365" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="920" y="388">END</text>
-                <text class="wf-title" x="920" y="410">Stream result</text>
-                <text class="wf-caption" x="920" y="428">Event or stop</text>
+                <text class="wf-small" x="920" y="388">TERMINAL</text>
+                <text class="wf-title" x="920" y="410">match / review / voice-only</text>
+                <text class="wf-caption" x="920" y="428">emit + stop both streams</text>
               </g>
             </svg>
 
             <svg class="workflow-svg" id="postWorkflowSvg" viewBox="0 0 1120 500" role="img" aria-labelledby="postWorkflowTitle postWorkflowDesc">
-              <title id="postWorkflowTitle">Post-call workflow</title>
-              <desc id="postWorkflowDesc">Post-call recordings are diarized into speaker windows, embedded with the NVIDIA TitaNet model, scanned against target and impostor voice DB entries, scored for confidence and margin, then accepted into evidence or held for review.</desc>
+              <title id="postWorkflowTitle">Post-call enrollment workflow</title>
+              <desc id="postWorkflowDesc">A completed call is diarized by AssemblyAI, gpt-5-mini selects the agent's turns (or aborts with HTTP 422 if none found), selected turns are sliced into 3s buffers, SQUIM gates each buffer (STOI 0.85 / PESQ 2.0 / SI-SDR 10) BEFORE embedding, survivors are embedded by TitaNet-large, near-exact-deduped at cosine 0.98, appended to MongoDB cold (quality-passing only). Then recording-avg k-Center rebuilds the active gallery: buffers grouped by recording_id, quality-weighted mean per recording (L2-normalized), k-Center over the recording-averages, top 50 replaces the previous active_set entry.</desc>
               <defs>
                 <marker id="wfArrowPost" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
                   <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge-postcall)"></path>
@@ -1728,124 +1796,147 @@
               <g aria-hidden="true">
                 <path class="wf-wave postcall" d="M 44 44 C 58 24, 72 64, 86 44 S 114 24, 128 44 S 156 64, 170 44"></path>
                 <circle class="wf-motion-dot postcall" r="5">
-                  <animateMotion dur="5.4s" repeatCount="indefinite" path="M 68 100 H 980 C 980 205, 805 205, 805 275 C 805 350, 630 350, 630 400 H 980"></animateMotion>
+                  <animateMotion dur="6s" repeatCount="indefinite" path="M 68 100 H 980 C 980 175, 805 205, 805 240 H 555 V 365 H 980"></animateMotion>
                 </circle>
                 <circle class="wf-motion-dot postcall" r="5">
-                  <animateMotion begin="1.35s" dur="5.4s" repeatCount="indefinite" path="M 68 100 H 980 C 980 205, 805 205, 805 275 C 805 350, 630 350, 630 400 H 980"></animateMotion>
+                  <animateMotion begin="1.5s" dur="6s" repeatCount="indefinite" path="M 68 100 H 980 C 980 175, 805 205, 805 240 H 555 V 365 H 980"></animateMotion>
                 </circle>
                 <circle class="wf-motion-dot postcall" r="4.5">
-                  <animateMotion begin="2.7s" dur="5.4s" repeatCount="indefinite" path="M 68 100 H 980 C 980 205, 805 205, 805 275 C 805 350, 630 350, 630 400 H 980"></animateMotion>
+                  <animateMotion begin="3s" dur="6s" repeatCount="indefinite" path="M 68 100 H 980 C 980 175, 805 205, 805 240 H 555 V 365 H 980"></animateMotion>
                 </circle>
-                <rect class="wf-window-slice postcall" style="--delay: 0s" x="392" y="148" width="24" height="10" rx="3"></rect>
-                <rect class="wf-window-slice postcall" style="--delay: 0.22s" x="421" y="148" width="24" height="10" rx="3"></rect>
-                <rect class="wf-window-slice postcall" style="--delay: 0.44s" x="450" y="148" width="24" height="10" rx="3"></rect>
-                <rect class="wf-window-slice postcall" style="--delay: 0.66s" x="479" y="148" width="24" height="10" rx="3"></rect>
-                <rect class="wf-vector-bar" style="--delay: 0s" x="578" y="144" width="6" height="25" rx="2"></rect>
-                <rect class="wf-vector-bar" style="--delay: 0.14s" x="591" y="144" width="6" height="25" rx="2"></rect>
-                <rect class="wf-vector-bar" style="--delay: 0.28s" x="604" y="144" width="6" height="25" rx="2"></rect>
-                <rect class="wf-vector-bar" style="--delay: 0.42s" x="617" y="144" width="6" height="25" rx="2"></rect>
-                <rect class="wf-vector-bar" style="--delay: 0.56s" x="630" y="144" width="6" height="25" rx="2"></rect>
-                <circle class="wf-db-ring" style="--delay: 0s" cx="980" cy="100" r="24"></circle>
-                <circle class="wf-db-ring" style="--delay: 0.72s" cx="980" cy="100" r="24"></circle>
-                <circle class="wf-db-ring" style="--delay: 1.44s" cx="980" cy="100" r="24"></circle>
-                <rect class="wf-score-shell" x="744" y="319" width="118" height="14" rx="5"></rect>
-                <rect class="wf-score-fill postcall" x="747" y="322" width="112" height="8" rx="4"></rect>
-                <circle class="wf-result-pulse postcall" cx="630" cy="400" r="34"></circle>
+                <rect class="wf-window-slice postcall" style="--delay: 0s"    x="567" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-window-slice postcall" style="--delay: 0.22s" x="596" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-window-slice postcall" style="--delay: 0.44s" x="625" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-window-slice postcall" style="--delay: 0.66s" x="654" y="148" width="24" height="10" rx="3"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0s"    x="928" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.14s" x="941" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.28s" x="954" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.42s" x="967" y="144" width="6" height="25" rx="2"></rect>
+                <rect class="wf-vector-bar" style="--delay: 0.56s" x="980" y="144" width="6" height="25" rx="2"></rect>
+                <circle class="wf-db-ring" style="--delay: 0s"    cx="630" cy="400" r="24"></circle>
+                <circle class="wf-db-ring" style="--delay: 0.72s" cx="630" cy="400" r="24"></circle>
+                <circle class="wf-db-ring" style="--delay: 1.44s" cx="630" cy="400" r="24"></circle>
+                <rect class="wf-score-shell" x="744" y="209" width="118" height="14" rx="5"></rect>
+                <rect class="wf-score-fill postcall" x="747" y="212" width="112" height="8" rx="4"></rect>
+                <circle class="wf-result-pulse postcall" cx="980" cy="400" r="34"></circle>
                 <circle class="wf-result-pulse postcall" style="--delay: 0.8s" cx="805" cy="400" r="34"></circle>
-                <circle class="wf-result-pulse postcall" style="--delay: 1.6s" cx="980" cy="400" r="34"></circle>
               </g>
 
+              <!-- Row 1 (y=65) main chain: START -> DIARIZE -> SELECT -> WINDOWS -> SQUIM -> EMBED -->
               <path class="wf-edge postcall" d="M 180 100 H 205" marker-end="url(#wfArrowPost)"></path>
               <path class="wf-edge postcall" d="M 355 100 H 380" marker-end="url(#wfArrowPost)"></path>
               <path class="wf-edge postcall" d="M 530 100 H 555" marker-end="url(#wfArrowPost)"></path>
               <path class="wf-edge postcall" d="M 705 100 H 730" marker-end="url(#wfArrowPost)"></path>
               <path class="wf-edge postcall" d="M 880 100 H 905" marker-end="url(#wfArrowPost)"></path>
-              <path class="wf-edge postcall" d="M 980 135 C 980 205, 805 205, 805 240" marker-end="url(#wfArrowPost)"></path>
-              <path class="wf-edge review" d="M 980 135 V 240" marker-end="url(#wfArrowPostReview)"></path>
-              <path class="wf-edge postcall" d="M 805 310 C 805 350, 630 350, 630 365" marker-end="url(#wfArrowPost)"></path>
+
+              <!-- Abort branch: SELECT (380, 135) drops to ABORT (380, 240) if GPT returns [] -->
+              <path class="wf-edge review" d="M 455 135 V 240" marker-end="url(#wfArrowPostReview)"></path>
+
+              <!-- EMBED (905, 135) -> DEDUP (730, 240) diagonal down-left -->
+              <path class="wf-edge postcall" d="M 980 135 C 980 185, 805 200, 805 240" marker-end="url(#wfArrowPost)"></path>
+              <!-- DEDUP -> COLD (555, 240) -->
+              <path class="wf-edge postcall" d="M 730 275 H 705" marker-end="url(#wfArrowPost)"></path>
+              <!-- COLD (555, 240) drops to K-CENTER (555, 365) -->
+              <path class="wf-edge postcall" d="M 630 310 V 365" marker-end="url(#wfArrowPost)"></path>
+              <!-- K-CENTER -> ACTIVE (730, 365) -> END (905, 365) -->
               <path class="wf-edge postcall" d="M 705 400 H 730" marker-end="url(#wfArrowPost)"></path>
               <path class="wf-edge postcall" d="M 880 400 H 905" marker-end="url(#wfArrowPost)"></path>
 
-              <path class="wf-flow postcall" style="--delay: 0s" d="M 180 100 H 205"></path>
-              <path class="wf-flow postcall" style="--delay: 0.2s" d="M 355 100 H 380"></path>
-              <path class="wf-flow postcall" style="--delay: 0.4s" d="M 530 100 H 555"></path>
-              <path class="wf-flow postcall" style="--delay: 0.6s" d="M 705 100 H 730"></path>
-              <path class="wf-flow postcall" style="--delay: 0.8s" d="M 880 100 H 905"></path>
-              <path class="wf-flow postcall" style="--delay: 1s" d="M 980 135 C 980 205, 805 205, 805 240"></path>
-              <path class="wf-flow review" style="--delay: 1.05s" d="M 980 135 V 240"></path>
-              <path class="wf-flow postcall" style="--delay: 1.25s" d="M 805 310 C 805 350, 630 350, 630 365"></path>
-              <path class="wf-flow postcall" style="--delay: 1.45s" d="M 705 400 H 730"></path>
-              <path class="wf-flow postcall" style="--delay: 1.65s" d="M 880 400 H 905"></path>
+              <!-- Animated flow overlays -->
+              <path class="wf-flow postcall" style="--delay: 0s"    d="M 180 100 H 205"></path>
+              <path class="wf-flow postcall" style="--delay: 0.18s" d="M 355 100 H 380"></path>
+              <path class="wf-flow postcall" style="--delay: 0.36s" d="M 530 100 H 555"></path>
+              <path class="wf-flow postcall" style="--delay: 0.54s" d="M 705 100 H 730"></path>
+              <path class="wf-flow postcall" style="--delay: 0.72s" d="M 880 100 H 905"></path>
+              <path class="wf-flow review"   style="--delay: 0.60s" d="M 455 135 V 240"></path>
+              <path class="wf-flow postcall" style="--delay: 0.90s" d="M 980 135 C 980 185, 805 200, 805 240"></path>
+              <path class="wf-flow postcall" style="--delay: 1.05s" d="M 730 275 H 705"></path>
+              <path class="wf-flow postcall" style="--delay: 1.20s" d="M 630 310 V 365"></path>
+              <path class="wf-flow postcall" style="--delay: 1.35s" d="M 705 400 H 730"></path>
+              <path class="wf-flow postcall" style="--delay: 1.50s" d="M 880 400 H 905"></path>
 
-              <text class="wf-label" x="948" y="182">confidence + margin</text>
-              <text class="wf-label" x="994" y="193">low score: hold</text>
-              <text class="wf-label" x="698" y="352">accepted windows</text>
+              <!-- Explanatory labels -->
+              <text class="wf-label" x="470" y="200">no agents → HTTP 422</text>
+              <text class="wf-label" x="825" y="196">near-exact τ = 0.98</text>
+              <text class="wf-label" x="650" y="340">quality-passing only</text>
+              <text class="wf-label" x="180" y="390">recording-avg k-Center · replace</text>
 
+              <!-- Row 1: source + selection + embed (y=65) -->
               <g style="--delay: 0s">
                 <rect class="wf-node postcall" x="30" y="65" width="150" height="70" rx="8"></rect>
                 <text class="wf-small" x="45" y="88">START</text>
-                <text class="wf-title" x="45" y="110">Completed call</text>
-                <text class="wf-caption" x="45" y="128">Full recording</text>
+                <text class="wf-title" x="45" y="110">Call recording</text>
+                <text class="wf-caption" x="45" y="128">URL or upload</text>
               </g>
-              <g style="--delay: 0.25s">
+              <g style="--delay: 0.2s">
                 <rect class="wf-node postcall" x="205" y="65" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="220" y="88">SEGMENT</text>
-                <text class="wf-title" x="220" y="110">Speaker split</text>
-                <text class="wf-caption" x="220" y="128">AssemblyAI turns</text>
+                <text class="wf-small" x="220" y="88">DIARIZE</text>
+                <text class="wf-title" x="220" y="110">AssemblyAI</text>
+                <text class="wf-caption" x="220" y="128">speaker turns</text>
               </g>
-              <g style="--delay: 0.5s">
+              <g style="--delay: 0.4s">
                 <rect class="wf-node postcall" x="380" y="65" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="395" y="88">WINDOWS</text>
-                <text class="wf-title" x="395" y="110">Audio windows</text>
-                <text class="wf-caption" x="395" y="128">Window by window</text>
+                <text class="wf-small" x="395" y="88">SELECT</text>
+                <text class="wf-title" x="395" y="110">gpt-5-mini</text>
+                <text class="wf-caption" x="395" y="128">agent segments</text>
               </g>
-              <g style="--delay: 0.75s">
+              <g style="--delay: 0.6s">
                 <rect class="wf-node postcall" x="555" y="65" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="570" y="88">MODEL</text>
-                <text class="wf-title" x="570" y="110">TitaNet model</text>
-                <text class="wf-caption" x="570" y="128">Speaker embedding</text>
+                <text class="wf-small" x="570" y="88">WINDOWS</text>
+                <text class="wf-title" x="570" y="110">3 s buffers</text>
+                <text class="wf-caption" x="570" y="128">from selected turns</text>
+              </g>
+              <g style="--delay: 0.8s">
+                <rect class="wf-node postcall" x="730" y="65" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="745" y="88">QUALITY</text>
+                <text class="wf-title" x="745" y="110">SQUIM gate</text>
+                <text class="wf-caption" x="745" y="128">0.85 / 2.0 / 10</text>
               </g>
               <g style="--delay: 1s">
-                <rect class="wf-node store" x="730" y="65" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="745" y="88">EMBED</text>
-                <text class="wf-title" x="745" y="110">Vector batch</text>
-                <text class="wf-caption" x="745" y="128">Embeddings + quality</text>
-              </g>
-              <g style="--delay: 1.25s">
                 <rect class="wf-node postcall" x="905" y="65" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="920" y="88">DB SCAN</text>
-                <text class="wf-title" x="920" y="110">Voice DB scan</text>
-                <text class="wf-caption" x="920" y="128">Target + impostors</text>
+                <text class="wf-small" x="920" y="88">EMBED</text>
+                <text class="wf-title" x="920" y="110">TitaNet-large</text>
+                <text class="wf-caption" x="920" y="128">192-d (survivors)</text>
               </g>
+
+              <!-- Row 2 (y=240): abort branch + dedup + cold -->
+              <g style="--delay: 0.9s">
+                <rect class="wf-node review" x="380" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="395" y="263">ABORT</text>
+                <text class="wf-title" x="395" y="285">No agent found</text>
+                <text class="wf-caption" x="395" y="303">enrollment stopped</text>
+              </g>
+              <g style="--delay: 1.15s">
+                <rect class="wf-node postcall" x="730" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="745" y="263">DEDUP</text>
+                <text class="wf-title" x="745" y="285">Near-exact filter</text>
+                <text class="wf-caption" x="745" y="303">vs cold + batch</text>
+              </g>
+              <g style="--delay: 1.3s">
+                <rect class="wf-node store" x="555" y="240" width="150" height="70" rx="8"></rect>
+                <text class="wf-small" x="570" y="263">COLD</text>
+                <text class="wf-title" x="570" y="285">MongoDB append</text>
+                <text class="wf-caption" x="570" y="303">passes_quality = true</text>
+              </g>
+
+              <!-- Row 3 (y=365): promote + terminal -->
               <g style="--delay: 1.5s">
-                <rect class="wf-node store" x="730" y="240" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="745" y="263">CONFIDENCE</text>
-                <text class="wf-title" x="745" y="285">Score gate</text>
-                <text class="wf-caption" x="745" y="303">Rank + margin</text>
-              </g>
-              <g style="--delay: 1.55s">
-                <rect class="wf-node review" x="905" y="240" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="920" y="263">HOLD</text>
-                <text class="wf-title" x="920" y="285">No prediction</text>
-                <text class="wf-caption" x="920" y="303">Review or reject</text>
-              </g>
-              <g style="--delay: 1.75s">
                 <rect class="wf-node postcall" x="555" y="365" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="570" y="388">ACCEPT</text>
-                <text class="wf-title" x="570" y="410">Accepted windows</text>
-                <text class="wf-caption" x="570" y="428">High quality evidence</text>
+                <text class="wf-small" x="570" y="388">SELECT</text>
+                <text class="wf-title" x="570" y="410">Recording-avg k-Center</text>
+                <text class="wf-caption" x="570" y="428">quality-wt mean → rank</text>
               </g>
-              <g style="--delay: 2s">
+              <g style="--delay: 1.65s">
                 <rect class="wf-node store" x="730" y="365" width="150" height="70" rx="8"></rect>
-                <text class="wf-small" x="745" y="388">UPDATE</text>
-                <text class="wf-title" x="745" y="410">User voice DB</text>
-                <text class="wf-caption" x="745" y="428">Cold + active sets</text>
+                <text class="wf-small" x="745" y="388">ACTIVE</text>
+                <text class="wf-title" x="745" y="410">Replace gallery</text>
+                <text class="wf-caption" x="745" y="428">cap = 50 · no floor</text>
               </g>
-              <g style="--delay: 2.2s">
+              <g style="--delay: 1.8s">
                 <rect class="wf-end" x="905" y="365" width="150" height="70" rx="8"></rect>
                 <text class="wf-small" x="920" y="388">END</text>
                 <text class="wf-title" x="920" y="410">Ready for live</text>
-                <text class="wf-caption" x="920" y="428">Profile improved</text>
+                <text class="wf-caption" x="920" y="428">profile updated</text>
               </g>
             </svg>
           </div>
@@ -1854,341 +1945,7 @@
     </section>
   </main>
 
-  <script id="bakedGraphState" type="application/json">{
-  "version": 5,
-  "mode": "animatedPostcall",
-  "theme": "light",
-  "modes": {
-    "live": {
-      "zoom": 0.45,
-      "world": {
-        "width": 3779,
-        "height": 2433.213821411127
-      },
-      "positions": {
-        "twilio": [
-          922,
-          600
-        ],
-        "gate": [
-          1455,
-          676
-        ],
-        "buffer": [
-          1981,
-          732
-        ],
-        "embed": [
-          2492,
-          712
-        ],
-        "gallery": [
-          2894,
-          1580
-        ],
-        "score": [
-          2487,
-          1614
-        ],
-        "asrLive": [
-          1983,
-          1397
-        ],
-        "liveArbiter": [
-          1320,
-          1596
-        ],
-        "event": [
-          1343,
-          1101
-        ],
-        "stop": [
-          663,
-          1132
-        ],
-        "recording": [
-          1081,
-          1371
-        ],
-        "diarize": [
-          1351,
-          1201
-        ],
-        "candidates": [
-          1621,
-          1201
-        ],
-        "postScore": [
-          1891,
-          1201
-        ],
-        "admission": [
-          2151,
-          1201
-        ],
-        "cold": [
-          2411,
-          1201
-        ],
-        "review": [
-          2151,
-          1431
-        ],
-        "refresh": [
-          2411,
-          1431
-        ]
-      }
-    },
-    "postcall": {
-      "zoom": 0.53,
-      "world": {
-        "width": 4069.5584411621094,
-        "height": 2693
-      },
-      "positions": {
-        "twilio": [
-          986,
-          782
-        ],
-        "gate": [
-          1256,
-          782
-        ],
-        "buffer": [
-          1526,
-          782
-        ],
-        "embed": [
-          1793,
-          889
-        ],
-        "gallery": [
-          2332,
-          1749
-        ],
-        "score": [
-          2056,
-          982
-        ],
-        "asrLive": [
-          1796,
-          982
-        ],
-        "liveArbiter": [
-          1526,
-          982
-        ],
-        "event": [
-          1256,
-          982
-        ],
-        "stop": [
-          986,
-          982
-        ],
-        "recording": [
-          694,
-          638
-        ],
-        "diarize": [
-          1035,
-          878
-        ],
-        "candidates": [
-          1448,
-          600
-        ],
-        "postScore": [
-          2307,
-          1230
-        ],
-        "admission": [
-          863,
-          1252
-        ],
-        "cold": [
-          858,
-          1744
-        ],
-        "review": [
-          1436,
-          1514
-        ],
-        "refresh": [
-          1739,
-          1746
-        ]
-      }
-    },
-    "animatedLive": {
-      "zoom": 0.45,
-      "world": {
-        "width": 4557,
-        "height": 2570
-      },
-      "positions": {
-        "twilio": [
-          907,
-          668
-        ],
-        "gate": [
-          1727,
-          770
-        ],
-        "buffer": [
-          2371,
-          698
-        ],
-        "embed": [
-          2952,
-          686
-        ],
-        "gallery": [
-          3726,
-          1106
-        ],
-        "score": [
-          3260,
-          1429
-        ],
-        "asrLive": [
-          2492,
-          1267
-        ],
-        "liveArbiter": [
-          1692,
-          1552
-        ],
-        "event": [
-          1089,
-          1734
-        ],
-        "stop": [
-          1057,
-          1159
-        ],
-        "recording": [
-          1354,
-          875
-        ],
-        "diarize": [
-          1635,
-          875
-        ],
-        "candidates": [
-          1915,
-          875
-        ],
-        "postScore": [
-          2475,
-          1125
-        ],
-        "admission": [
-          2195,
-          1125
-        ],
-        "cold": [
-          1915,
-          1355
-        ],
-        "review": [
-          2475,
-          1355
-        ],
-        "refresh": [
-          2195,
-          1355
-        ]
-      }
-    },
-    "animatedPostcall": {
-      "zoom": 0.5,
-      "world": {
-        "width": 4332.047529688425,
-        "height": 2693
-      },
-      "positions": {
-        "twilio": [
-          1248,
-          782
-        ],
-        "gate": [
-          1518,
-          782
-        ],
-        "buffer": [
-          1788,
-          782
-        ],
-        "embed": [
-          2055,
-          889
-        ],
-        "gallery": [
-          2594,
-          1749
-        ],
-        "score": [
-          2318,
-          982
-        ],
-        "asrLive": [
-          2058,
-          982
-        ],
-        "liveArbiter": [
-          1788,
-          982
-        ],
-        "event": [
-          1518,
-          982
-        ],
-        "stop": [
-          1248,
-          982
-        ],
-        "recording": [
-          600,
-          649
-        ],
-        "diarize": [
-          1297,
-          878
-        ],
-        "candidates": [
-          1710,
-          600
-        ],
-        "postScore": [
-          2569,
-          1230
-        ],
-        "admission": [
-          1125,
-          1252
-        ],
-        "cold": [
-          1120,
-          1744
-        ],
-        "review": [
-          1698,
-          1514
-        ],
-        "refresh": [
-          2001,
-          1746
-        ]
-      }
-    }
-  },
-  "animation": {
-    "speed": 1.5,
-    "playing": true
-  }
-}</script><script>
+  <script>
     (function () {
       const canvas = document.getElementById("graphCanvas");
       const graphSpace = document.getElementById("graphSpace");
@@ -2233,16 +1990,16 @@
           "liveArbiter", "event", "stop"
         ],
         postcall: [
-          "recording", "diarize", "candidates", "embed", "gallery",
-          "postScore", "admission", "cold", "review", "refresh"
+          "recording", "diarize", "gptSelect", "candidates", "squim", "embed",
+          "dedup", "cold", "refresh", "gallery", "review"
         ],
         animatedLive: [
           "twilio", "gate", "buffer", "embed", "gallery", "score", "asrLive",
           "liveArbiter", "event", "stop"
         ],
         animatedPostcall: [
-          "recording", "diarize", "candidates", "embed", "gallery",
-          "postScore", "admission", "cold", "review", "refresh"
+          "recording", "diarize", "gptSelect", "candidates", "squim", "embed",
+          "dedup", "cold", "refresh", "gallery", "review"
         ]
       };
 
@@ -2262,14 +2019,15 @@
         postcall: {
           recording: [70, 180],
           diarize: [350, 180],
-          candidates: [630, 180],
-          embed: [910, 180],
-          gallery: [1190, 180],
-          postScore: [1190, 430],
-          admission: [910, 430],
+          gptSelect: [630, 180],
+          candidates: [910, 180],
+          squim: [1190, 180],
+          embed: [1190, 430],
+          dedup: [910, 430],
+          review: [70, 430],
           cold: [630, 660],
           refresh: [910, 660],
-          review: [1190, 660]
+          gallery: [1190, 660]
         },
         animatedLive: {
           twilio: [70, 180],
@@ -2286,14 +2044,15 @@
         animatedPostcall: {
           recording: [70, 180],
           diarize: [350, 180],
-          candidates: [630, 180],
-          embed: [910, 180],
-          gallery: [1190, 180],
-          postScore: [1190, 430],
-          admission: [910, 430],
+          gptSelect: [630, 180],
+          candidates: [910, 180],
+          squim: [1190, 180],
+          embed: [1190, 430],
+          dedup: [910, 430],
+          review: [70, 430],
           cold: [630, 660],
           refresh: [910, 660],
-          review: [1190, 660]
+          gallery: [1190, 660]
         }
       };
 
@@ -2311,16 +2070,16 @@
         { from: "event", to: "stop", label: "event ack", type: "live", modes: ["live"] },
         { from: "score", to: "buffer", label: "below threshold: keep listening", type: "review", modes: ["live"] },
         { from: "liveArbiter", to: "stop", label: "threshold crossed + ASR mismatch", type: "review", modes: ["live"] },
-        { from: "recording", to: "diarize", label: "completed audio", type: "postcall", modes: ["postcall"] },
-        { from: "diarize", to: "candidates", label: "speaker turns", type: "postcall", modes: ["postcall"] },
-        { from: "candidates", to: "embed", label: "candidate buffers", type: "postcall", modes: ["postcall"] },
-        { from: "embed", to: "postScore", label: "candidate embedding", type: "postcall", modes: ["postcall"] },
-        { from: "gallery", to: "postScore", label: "target + impostors", type: "default", modes: ["postcall"] },
-        { from: "postScore", to: "admission", label: "rank + margin", type: "postcall", modes: ["postcall"] },
-        { from: "admission", to: "cold", label: "accepted evidence", type: "postcall", modes: ["postcall"] },
-        { from: "admission", to: "review", label: "mismatch or weak evidence", type: "review", modes: ["postcall"] },
-        { from: "cold", to: "refresh", label: "quality-diverse evidence", type: "postcall", modes: ["postcall"] },
-        { from: "refresh", to: "gallery", label: "50-100/user active set", type: "postcall", modes: ["postcall"] }
+        { from: "recording", to: "diarize", label: "call recording", type: "postcall", modes: ["postcall"] },
+        { from: "diarize", to: "gptSelect", label: "diarized turns", type: "postcall", modes: ["postcall"] },
+        { from: "gptSelect", to: "candidates", label: "selected agent turns", type: "postcall", modes: ["postcall"] },
+        { from: "gptSelect", to: "review", label: "no agents → abort (422)", type: "review", modes: ["postcall"] },
+        { from: "candidates", to: "squim", label: "3s buffers", type: "postcall", modes: ["postcall"] },
+        { from: "squim", to: "embed", label: "passing buffers", type: "postcall", modes: ["postcall"] },
+        { from: "embed", to: "dedup", label: "192-d vectors", type: "postcall", modes: ["postcall"] },
+        { from: "dedup", to: "cold", label: "non-duplicates", type: "postcall", modes: ["postcall"] },
+        { from: "cold", to: "refresh", label: "quality-passing pool", type: "postcall", modes: ["postcall"] },
+        { from: "refresh", to: "gallery", label: "cap 50 · k-Center", type: "postcall", modes: ["postcall"] }
       ];
 
       const nodes = Array.from(canvas.querySelectorAll(".node"));
@@ -2939,39 +2698,47 @@
 
       function drawPostcallAnimation(seconds) {
         const stages = [
-          { start: 0, end: 1.6, text: "Completed recording enters post-call admission with target context" },
-          { start: 1.6, end: 3.2, text: "Diarization splits speaker turns and drops unsafe regions" },
-          { start: 3.2, end: 4.9, text: "Clean target-candidate turns become high-quality evidence buffers" },
-          { start: 4.9, end: 6.4, text: "Each candidate buffer becomes a speaker embedding" },
-          { start: 6.4, end: 8.2, text: "Scoring checks target rank and margin against nearest impostors" },
-          { start: 8.2, end: 9.9, text: "Admission accepts only safe, diverse, target-ranked evidence" },
-          { start: 9.9, end: 12.1, text: "Cold evidence refreshes the capped active gallery for future live calls" }
+          { start: 0,    end: 1.6,  text: "Completed recording arrives with target user_slug (URL or upload)" },
+          { start: 1.6,  end: 3.0,  text: "AssemblyAI diarizes the call into speaker turns with time-range provenance" },
+          { start: 3.0,  end: 4.4,  text: "gpt-5-mini reads the transcript and returns only the agent's turn IDs (empty → 422 abort)" },
+          { start: 4.4,  end: 5.6,  text: "Selected agent turns slice into overlapping 3s buffers via build_units_prov" },
+          { start: 5.6,  end: 7.0,  text: "SQUIM gate drops buffers below STOI 0.85 · PESQ 2.0 · SI-SDR 10 BEFORE TitaNet runs" },
+          { start: 7.0,  end: 8.4,  text: "TitaNet-large embeds only the surviving buffers (192-d unit vectors)" },
+          { start: 8.4,  end: 9.8,  text: "Near-exact dedup (τ 0.98) drops literal duplicates vs the user's existing cold" },
+          { start: 9.8,  end: 12.0, text: "Non-duplicates append to MongoDB cold; k-Center rebuilds the active gallery at cap 50" }
         ];
         drawStageBanner(seconds, stages, 12);
         drawPostcallPanels(seconds);
 
         [0.25, 0.55, 0.85].forEach((start) => {
-          drawEdgePacket("recording", "diarize", "completed audio", seconds, start, start + 1.1, "var(--postcall)", { kind: "pill", label: "recording" });
+          drawEdgePacket("recording", "diarize", "call recording", seconds, start, start + 1.1, "var(--postcall)", { kind: "pill", label: "recording" });
         });
         [
-          [1.7, "speaker A", "var(--live)"],
-          [1.95, "speaker B", "var(--postcall)"],
-          [2.2, "speaker C", "var(--purple)"]
+          [1.7, "agent",    "var(--postcall)"],
+          [1.95, "customer", "var(--text-muted)"],
+          [2.2, "agent",    "var(--postcall)"]
         ].forEach(([start, label, color]) => {
-          drawEdgePacket("diarize", "candidates", "speaker turns", seconds, Number(start), Number(start) + 0.9, color, { kind: "pill", label });
+          drawEdgePacket("diarize", "gptSelect", "diarized turns", seconds, Number(start), Number(start) + 0.9, color, { kind: "pill", label });
         });
-        [3.7, 4.0].forEach((start) => {
-          drawEdgePacket("candidates", "embed", "candidate buffers", seconds, start, start + 0.9, "var(--postcall)", { kind: "pill", label: "candidate" });
+        [3.3, 3.55].forEach((start) => {
+          drawEdgePacket("gptSelect", "candidates", "selected agent turns", seconds, start, start + 0.9, "var(--postcall)", { kind: "pill", label: "agent turn" });
         });
-        drawEdgePacket("embed", "postScore", "candidate embedding", seconds, 5.65, 7.05, "var(--postcall)", { kind: "vector" });
-        [6.25, 6.5, 6.75].forEach((start) => {
-          drawEdgePacket("gallery", "postScore", "target + impostors", seconds, start, start + 0.75, "var(--purple)");
+        // abort branch — dim, single packet per loop
+        drawEdgePacket("gptSelect", "review", "no agents → 422", seconds, 3.7, 4.35, "var(--review)", { kind: "pill", label: "abort" });
+        [4.55, 4.8].forEach((start) => {
+          drawEdgePacket("candidates", "squim", "3s buffers", seconds, start, start + 0.85, "var(--postcall)", { kind: "pill", label: "3s buf" });
         });
-        drawEdgePacket("postScore", "admission", "rank + margin", seconds, 7.65, 8.35, "var(--postcall)", { kind: "pill", label: "rank + margin" });
-        drawEdgePacket("admission", "cold", "accepted evidence", seconds, 9.05, 10.05, "var(--postcall)", { kind: "pill", label: "accepted" });
-        drawEdgePacket("admission", "review", "mismatch or weak evidence", seconds, 8.85, 9.85, "var(--review)", { kind: "pill", label: "quarantine" });
-        drawEdgePacket("cold", "refresh", "quality-diverse evidence", seconds, 10.15, 10.9, "var(--purple)");
-        drawEdgePacket("refresh", "gallery", "50-100/user active set", seconds, 10.75, 11.8, "var(--purple)", { kind: "pill", label: "active set" });
+        [
+          [5.9, "pass",   "var(--postcall)"],
+          [6.15, "reject", "var(--review)"],
+          [6.4, "pass",   "var(--postcall)"]
+        ].forEach(([start, label, color]) => {
+          drawEdgePacket("squim", "embed", "passing buffers", seconds, Number(start), Number(start) + 0.9, color, { kind: "pill", label });
+        });
+        drawEdgePacket("embed", "dedup", "192-d vector", seconds, 7.35, 8.35, "var(--postcall)", { kind: "vector" });
+        drawEdgePacket("dedup", "cold", "non-duplicates", seconds, 8.6, 9.5, "var(--postcall)", { kind: "pill", label: "new" });
+        drawEdgePacket("cold", "refresh", "quality-passing pool", seconds, 9.7, 10.5, "var(--purple)");
+        drawEdgePacket("refresh", "gallery", "cap 50 · k-Center", seconds, 10.4, 11.4, "var(--purple)", { kind: "pill", label: "active" });
       }
 
       function drawPostcallPanels(seconds) {
@@ -2983,105 +2750,109 @@
             const height = 5 + (index % 5) * 2;
             addLine(x, recording.y + 44 - height, x, recording.y + 44 + height, { stroke: "var(--postcall)", "stroke-width": 2, opacity: 0.85 });
           });
-          addText(recording.x + 16, recording.y + 66, "target user confirmed by context", { class: "animation-note", fill: "var(--text-secondary)" });
+          addText(recording.x + 16, recording.y + 66, "user_slug provided by caller", { class: "animation-note", fill: "var(--text-secondary)" });
         }
 
         const diarize = addPanel("diarize", 230, 86, "Diarized turns");
         if (diarize) {
           const amount = ease((seconds - 1.55) / 0.85);
           [
-            [16, 42, "A", "var(--live)"],
-            [64, 34, "B", "var(--postcall)"],
-            [104, 50, "A", "var(--live)"],
-            [162, 24, "C", "var(--purple)"]
+            [16, 42, "A", "var(--postcall)"],
+            [64, 34, "B", "var(--text-muted)"],
+            [104, 50, "A", "var(--postcall)"],
+            [162, 24, "B", "var(--text-muted)"]
           ].forEach(([xOffset, width, label, color]) => {
             addRect(diarize.x + Number(xOffset), diarize.y + 38, Number(width) * amount, 16, { fill: color, stroke: "none", rx: 4, opacity: 0.88 });
             if (amount > 0.55) {
               addText(diarize.x + Number(xOffset) + Number(width) / 2, diarize.y + 50, String(label), { class: "animation-chip-text", fill: "var(--bg-page)", "text-anchor": "middle" });
             }
           });
-          addPill(diarize.x + 18, diarize.y + 60, 60, 18, "silence", "var(--text-muted)", { opacity: 0.8 });
-          addPill(diarize.x + 86, diarize.y + 60, 68, 18, "overlap", "var(--review)", { opacity: 0.8 });
+          addText(diarize.x + 14, diarize.y + 72, "provider: AssemblyAI · time-range provenance", { class: "animation-note", fill: "var(--text-secondary)" });
         }
 
-        const candidates = addPanel("candidates", 230, 88, "Candidate buffers");
+        const gptSelect = addPanel("gptSelect", 230, 96, "gpt-5-mini classification");
+        if (gptSelect) {
+          const opacity = opacityWindow(seconds, 3.0, 4.4, 0.35);
+          [
+            ["turn 0", "agent",    "var(--postcall)"],
+            ["turn 1", "customer", "var(--text-muted)"],
+            ["turn 2", "agent",    "var(--postcall)"],
+            ["turn 3", "customer", "var(--text-muted)"]
+          ].forEach(([turn, label, color], index) => {
+            const y = gptSelect.y + 38 + index * 15;
+            addText(gptSelect.x + 14, y, turn, { class: "animation-note", fill: "var(--text-secondary)", opacity });
+            addPill(gptSelect.x + 88, y - 10, 92, 14, label, color, { opacity });
+          });
+        }
+
+        const candidates = addPanel("candidates", 230, 78, "Agent buffers (3s)");
         if (candidates) {
-          const count = Math.floor(ease((seconds - 3.0) / 1.55) * 4);
-          ["snr", "dur", "src", "prov"].forEach((label, index) => {
-            const filled = index < count;
-            addRect(candidates.x + 16 + index * 49, candidates.y + 36, 38, 24, {
-              fill: filled ? "color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" : "color-mix(in srgb, var(--bg-page) 72%, transparent)",
-              stroke: filled ? "var(--postcall)" : "var(--border)",
+          const filled = Math.floor(ease((seconds - 4.4) / 1.2) * 4);
+          Array.from({ length: 4 }, (_, index) => {
+            addRect(candidates.x + 20 + index * 50, candidates.y + 36, 42, 22, {
+              fill: index < filled ? "color-mix(in srgb, var(--postcall) 18%, var(--bg-node))" : "color-mix(in srgb, var(--bg-page) 72%, transparent)",
+              stroke: index < filled ? "var(--postcall)" : "var(--border)",
               "stroke-width": 1,
               rx: 5
             });
-            addText(candidates.x + 35 + index * 49, candidates.y + 52, label, {
-              class: "animation-chip-text",
-              fill: filled ? "var(--postcall)" : "var(--text-muted)",
-              "text-anchor": "middle"
-            });
           });
-          addPill(candidates.x + 58, candidates.y + 64, 112, 20, "candidate ready", "var(--postcall)", { opacity: opacityWindow(seconds, 4.15, 5.1, 0.2) });
+          addText(candidates.x + 16, candidates.y + 70, "provenance: src_turn_ids · start · end", { class: "animation-note", fill: "var(--text-secondary)" });
         }
 
-        const embed = addPanel("embed", 230, 74, "Embedding model");
-        if (embed) {
-          addText(embed.x + 14, embed.y + 42, "TitaNet vector", { class: "animation-note", fill: "var(--text-secondary)" });
-          drawBars(embed.x + 118, embed.y + 60, [16, 29, 18, 34, 22, 30, 15], "var(--postcall)", ease((seconds - 5) / 0.85), 0.9);
-        }
-
-        const gallery = addPanel("gallery", 230, 86, "Reference gallery");
-        if (gallery) {
+        const squim = addPanel("squim", 230, 96, "SQUIM quality gate");
+        if (squim) {
+          const opacity = opacityWindow(seconds, 5.6, 7.0, 0.35);
           [
-            ["target", "var(--postcall)"],
-            ["near other", "var(--asr)"],
-            ["impostor", "var(--text-muted)"]
-          ].forEach(([label, color], index) => {
-            const y = gallery.y + 38 + index * 17;
-            addText(gallery.x + 14, y, label, { class: "animation-note", fill: "var(--text-secondary)" });
-            drawBars(gallery.x + 96, y + 2, [8, 13, 10, 15, 7], color, 1, 0.75);
-          });
-        }
-
-        const postScore = addPanel("postScore", 230, 92, "Rank + margin");
-        if (postScore) {
-          const scan = ease((seconds - 6.55) / 1.0);
-          [
-            ["target", 0.86, "var(--postcall)"],
-            ["nearest", 0.71, "var(--asr)"],
-            ["other", 0.54, "var(--text-muted)"]
+            ["STOI",   "0.87", "var(--postcall)"],
+            ["PESQ",   "2.10", "var(--postcall)"],
+            ["SI-SDR", "12.4", "var(--postcall)"]
           ].forEach(([label, value, color], index) => {
-            const y = postScore.y + 38 + index * 17;
-            addText(postScore.x + 14, y, label, { class: "animation-note", fill: "var(--text-secondary)" });
-            addRect(postScore.x + 78, y - 10, 78, 9, { class: "animation-bar-shell", fill: "color-mix(in srgb, var(--bg-page) 72%, transparent)", stroke: "var(--border)", rx: 4 });
-            addRect(postScore.x + 79, y - 9, 76 * Number(value) * scan, 7, { fill: color, stroke: "none", rx: 4, opacity: 0.9 });
-            addText(postScore.x + 166, y, Number(value).toFixed(2), { class: "animation-note", fill: color });
+            const y = squim.y + 38 + index * 17;
+            addText(squim.x + 14, y, label, { class: "animation-note", fill: "var(--text-secondary)", opacity });
+            addText(squim.x + 100, y, value, { class: "animation-note", fill: color, opacity });
           });
-          addPill(postScore.x + 76, postScore.y + 72, 82, 18, "margin +0.15", "var(--postcall)", { opacity: scan });
+          addText(squim.x + 14, squim.y + 88, "reject below 0.85 / 2.0 / 10", { class: "animation-note", fill: "var(--review)", opacity: Math.max(0.35, opacity) });
         }
 
-        const admission = addPanel("admission", 230, 92, "Admission checks");
-        if (admission) {
-          const opacity = opacityWindow(seconds, 7.85, 9.7, 0.35);
-          ["rank", "quality", "diverse", "spread"].forEach((label, index) => {
-            addPill(admission.x + 18 + (index % 2) * 92, admission.y + 26 + Math.floor(index / 2) * 25, 78, 20, label, "var(--postcall)", { opacity });
-          });
-          addPill(admission.x + 76, admission.y + 70, 78, 18, "accept", "var(--postcall)", { opacity });
+        const embed = addPanel("embed", 230, 74, "TitaNet-large");
+        if (embed) {
+          addText(embed.x + 14, embed.y + 42, "192-d vector (survivors only)", { class: "animation-note", fill: "var(--text-secondary)" });
+          drawBars(embed.x + 118, embed.y + 60, [16, 29, 18, 34, 22, 30, 15], "var(--postcall)", ease((seconds - 7.0) / 0.85), 0.9);
         }
 
-        const cold = addPanel("cold", 230, 54, "Cold evidence DB");
+        const dedup = addPanel("dedup", 230, 88, "Near-exact dedup (τ 0.98)");
+        if (dedup) {
+          const opacity = opacityWindow(seconds, 8.4, 9.8, 0.35);
+          [
+            ["cand 0", "keep",        "var(--postcall)"],
+            ["cand 1", "drop (dup)",  "var(--review)"],
+            ["cand 2", "keep",        "var(--postcall)"]
+          ].forEach(([cand, label, color], index) => {
+            const y = dedup.y + 38 + index * 15;
+            addText(dedup.x + 14, y, cand, { class: "animation-note", fill: "var(--text-secondary)", opacity });
+            addPill(dedup.x + 88, y - 10, 92, 14, label, color, { opacity });
+          });
+        }
+
+        const cold = addPanel("cold", 230, 54, "MongoDB cold");
         if (cold) {
-          addText(cold.x + 14, cold.y + 42, "source, time range, quality, version", { class: "animation-note", fill: "var(--text-secondary)" });
+          addText(cold.x + 14, cold.y + 42, "append · passes_quality=true only", { class: "animation-note", fill: "var(--text-secondary)" });
         }
 
-        const refresh = addPanel("refresh", 230, 54, "Gallery refresh");
+        const refresh = addPanel("refresh", 230, 54, "k-Center rebuild");
         if (refresh) {
-          addText(refresh.x + 14, refresh.y + 42, "select diverse 50-100/user set", { class: "animation-note", fill: "var(--text-secondary)" });
+          addText(refresh.x + 14, refresh.y + 42, "boundary-spreading · 50 per user", { class: "animation-note", fill: "var(--text-secondary)" });
         }
 
-        const review = addPanel("review", 230, 54, "Review hold");
+        const gallery = addPanel("gallery", 230, 76, "Active gallery");
+        if (gallery) {
+          addText(gallery.x + 14, gallery.y + 40, "cap 50 · replace-all", { class: "animation-note", fill: "var(--text-secondary)" });
+          drawBars(gallery.x + 118, gallery.y + 60, [10, 13, 11, 14, 9, 12, 10], "var(--postcall)", 1, 0.75);
+        }
+
+        const review = addPanel("review", 230, 54, "Post-call abort");
         if (review) {
-          addText(review.x + 14, review.y + 42, "weak margin / low quality / ambiguity", { class: "animation-note", fill: "var(--review)" });
+          addText(review.x + 14, review.y + 42, "gpt returned [] → HTTP 422", { class: "animation-note", fill: "var(--review)" });
         }
       }
 
@@ -3292,6 +3063,11 @@
       }
 
       function startDrag(event) {
+        // Bail if the pointer started on an interactive element (details/summary,
+        // buttons, links, etc.) so native controls keep working.
+        if (event.target.closest("summary, details, button, a, input, textarea, select")) {
+          return;
+        }
         const node = event.currentTarget;
         const rect = node.getBoundingClientRect();
         drag = {
@@ -3458,44 +3234,5 @@
       applyState(readBakedState() || loadStoredState() || { mode: "animatedLive", zoom: 1, world: minCanvas, positions: layouts.animatedLive });
     })();
   </script>
-<!-- Code injected by live-server -->
-<script>
-	// <![CDATA[  <-- For SVG support
-	if ('WebSocket' in window) {
-		(function () {
-			function refreshCSS() {
-				var sheets = [].slice.call(document.getElementsByTagName("link"));
-				var head = document.getElementsByTagName("head")[0];
-				for (var i = 0; i < sheets.length; ++i) {
-					var elem = sheets[i];
-					var parent = elem.parentElement || head;
-					parent.removeChild(elem);
-					var rel = elem.rel;
-					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
-						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
-						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
-					}
-					parent.appendChild(elem);
-				}
-			}
-			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
-			var address = protocol + window.location.host + window.location.pathname + '/ws';
-			var socket = new WebSocket(address);
-			socket.onmessage = function (msg) {
-				if (msg.data == 'reload') window.location.reload();
-				else if (msg.data == 'refreshcss') refreshCSS();
-			};
-			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
-				console.log('Live reload enabled.');
-				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
-			}
-		})();
-	}
-	else {
-		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
-	}
-	// ]]>
-</script>
-
-
-</body></html>
+</body>
+</html>
