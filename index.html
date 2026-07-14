@@ -373,76 +373,104 @@
       position: relative;
     }
 
-    .graph-toolbar {
-      position: absolute;
-      z-index: 10;
+    /* Right-side collapsible control panel (replaces the top header) */
+    .side-panel {
+      position: fixed;
       top: var(--space-3);
-      left: var(--space-3);
       right: var(--space-3);
-      display: grid;
-      grid-template-columns: minmax(210px, 0.85fr) minmax(480px, 1.65fr) auto;
-      grid-template-areas:
-        "brand controls actions"
-        "legend controls actions";
-      align-items: center;
-      gap: var(--space-2) var(--space-3);
-      padding: 10px var(--space-3);
+      z-index: 10;
+      width: 260px;
+      max-height: calc(100vh - 2 * var(--space-3));
+      overflow-y: auto;
+      padding: var(--space-3);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       background: color-mix(in srgb, var(--bg-card) 94%, transparent);
       box-shadow: var(--shadow);
       backdrop-filter: blur(10px);
-    }
-
-    .toolbar-brand {
-      grid-area: brand;
-      min-width: 0;
-    }
-
-    .toolbar-brand .eyebrow {
-      margin-bottom: 2px;
-    }
-
-    .graph-toolbar h2 {
-      color: var(--text-primary);
-      font-size: 1.02rem;
-      line-height: 1.25rem;
-      font-weight: 800;
-    }
-
-    .toolbar-subtitle {
-      margin-top: 2px;
-      color: var(--text-secondary);
-      font-size: 0.74rem;
-      line-height: 1rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .toolbar-controls {
-      grid-area: controls;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-      min-width: 0;
+      flex-direction: column;
+      gap: var(--space-3);
+      transition: width 200ms ease, padding 200ms ease;
     }
 
-    .toolbar-actions {
-      grid-area: actions;
+    .side-panel.collapsed {
+      width: 44px;
+      padding: 8px;
+      overflow: hidden;
+    }
+    .side-panel.collapsed .side-panel-content { display: none; }
+
+    .side-panel-header {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: var(--space-2);
-      flex-wrap: wrap;
     }
 
-    .toolbar-legend {
-      grid-area: legend;
+    .side-panel-toggle {
+      width: 28px; height: 28px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--button-bg);
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .side-panel-toggle:hover {
+      background: var(--button-bg-hover);
+      color: var(--text-primary);
+    }
+
+    .side-panel-content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .side-panel-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .side-panel-group-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
       margin: 0;
+    }
+
+    /* Side-panel-specific overrides for widgets moved from the header */
+    .side-panel .toolbar-controls,
+    .side-panel .toolbar-actions,
+    .side-panel .toolbar-legend {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: var(--space-2);
+      margin: 0;
+    }
+    .side-panel .toolbar-controls .control-group,
+    .side-panel .toolbar-actions {
+      width: 100%;
+    }
+    .side-panel .control-group {
+      justify-content: flex-start;
+    }
+    .side-panel .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start;
     }
 
     .graph-viewport {
@@ -1259,33 +1287,15 @@
     }
 
     @media (max-width: 1100px) {
-      .graph-toolbar {
-        grid-template-columns: 1fr;
-        grid-template-areas:
-          "brand"
-          "controls"
-          "actions"
-          "legend";
-        align-items: flex-start;
-      }
-
-      .toolbar-controls,
-      .toolbar-actions {
-        justify-content: flex-start;
-      }
+      .side-panel { width: 240px; }
     }
 
     @media (max-width: 720px) {
-      .graph-toolbar {
-        left: var(--space-2);
-        right: var(--space-2);
+      .side-panel {
         top: var(--space-2);
-        padding: var(--space-3);
-      }
-
-      .toolbar-controls,
-      .toolbar-actions {
-        justify-content: flex-start;
+        right: var(--space-2);
+        width: 220px;
+        max-height: calc(100vh - 2 * var(--space-2));
       }
 
       .tooling-footer {
@@ -1319,61 +1329,73 @@
 <body data-theme="dark">
   <main class="page">
     <section class="graph-shell" aria-label="Draggable directed workflow graph">
-      <div class="graph-toolbar">
-        <div class="toolbar-brand">
-          <p class="eyebrow">Speaker identity</p>
-          <h2>Call-center workflow canvas</h2>
-          <p class="toolbar-subtitle">Drag nodes, compare flows, and run animated walkthroughs.</p>
+      <aside class="side-panel" id="sidePanel" aria-label="Workflow controls panel">
+        <div class="side-panel-header">
+          <button class="side-panel-toggle" id="sidePanelToggle" type="button"
+                  aria-label="Collapse control panel" aria-expanded="true">&#x25B6;</button>
         </div>
-        <div class="toolbar-controls">
-          <label class="control-group flow-control mode-animated-live" id="workflowControl" for="workflowMode">
-            <span class="control-label">Flow</span>
-            <select class="select" id="workflowMode">
-              <option value="animatedLive" selected>Animated live-call</option>
-              <option value="animatedPostcall">Animated post-call</option>
-            </select>
-          </label>
-          <div class="control-group hidden" id="animationControls" aria-label="Animation controls">
-            <label class="animation-speed-control" for="animationSpeed">
-              <span class="control-label">Speed</span>
-              <select class="select" id="animationSpeed">
-                <option value="0.25">0.25x</option>
-                <option value="0.5">0.5x</option>
-                <option value="0.75">0.75x</option>
-                <option value="1" selected>1x</option>
-                <option value="1.25">1.25x</option>
-                <option value="1.5">1.5x</option>
-                <option value="1.75">1.75x</option>
-                <option value="2">2x</option>
-                <option value="2.5">2.5x</option>
-                <option value="3">3x</option>
-                <option value="4">4x</option>
-              </select>
-            </label>
-            <button class="button" id="animationToggle" type="button" aria-pressed="true">Stop</button>
-            <button class="button" id="animationRestart" type="button" aria-label="Restart animation from zero seconds">0:00</button>
+        <div class="side-panel-content">
+          <div class="side-panel-group">
+            <h3 class="side-panel-group-title">Flow</h3>
+            <div class="toolbar-controls">
+              <label class="control-group flow-control mode-animated-live" id="workflowControl" for="workflowMode">
+                <span class="control-label">Flow</span>
+                <select class="select" id="workflowMode">
+                  <option value="animatedLive" selected>Animated live-call</option>
+                  <option value="animatedPostcall">Animated post-call</option>
+                </select>
+              </label>
+              <div class="control-group hidden" id="animationControls" aria-label="Animation controls">
+                <label class="animation-speed-control" for="animationSpeed">
+                  <span class="control-label">Speed</span>
+                  <select class="select" id="animationSpeed">
+                    <option value="0.25">0.25x</option>
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="1.75">1.75x</option>
+                    <option value="2">2x</option>
+                    <option value="2.5">2.5x</option>
+                    <option value="3">3x</option>
+                    <option value="4">4x</option>
+                  </select>
+                </label>
+                <button class="button" id="animationToggle" type="button" aria-pressed="true">Stop</button>
+                <button class="button" id="animationRestart" type="button" aria-label="Restart animation from zero seconds">0:00</button>
+              </div>
+              <div class="control-group" aria-label="Zoom controls">
+                <button class="button compact" id="zoomOut" type="button" aria-label="Zoom out">-</button>
+                <span class="zoom-readout" id="zoomReadout">100%</span>
+                <button class="button compact" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+                <button class="button" id="fitView" type="button" aria-label="Fit active workflow to view">Fit</button>
+              </div>
+            </div>
           </div>
-          <div class="control-group" aria-label="Zoom controls">
-            <button class="button compact" id="zoomOut" type="button" aria-label="Zoom out">-</button>
-            <span class="zoom-readout" id="zoomReadout">100%</span>
-            <button class="button compact" id="zoomIn" type="button" aria-label="Zoom in">+</button>
-            <button class="button" id="fitView" type="button" aria-label="Fit active workflow to view">Fit</button>
+
+          <div class="side-panel-group">
+            <h3 class="side-panel-group-title">Actions</h3>
+            <div class="toolbar-actions">
+              <button class="button" id="downloadHtml" type="button">Download</button>
+              <button class="button" id="themeToggle" type="button">Light theme</button>
+              <button class="button" id="resetLayout" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="side-panel-group">
+            <h3 class="side-panel-group-title">Legend</h3>
+            <div class="legend toolbar-legend">
+              <div class="legend-list" aria-label="Graph legend">
+                <span class="legend-item"><span class="dot live"></span>Live</span>
+                <span class="legend-item"><span class="dot postcall"></span>Post-call</span>
+                <span class="legend-item"><span class="dot asr"></span>ASR check</span>
+                <span class="legend-item"><span class="dot review"></span>Review or hold</span>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="toolbar-actions">
-          <button class="button" id="downloadHtml" type="button">Download</button>
-          <button class="button" id="themeToggle" type="button">Light theme</button>
-          <button class="button" id="resetLayout" type="button">Reset</button>
-        </div>
-        <div class="legend toolbar-legend">
-          <div class="legend-list" aria-label="Graph legend">
-            <span class="legend-item"><span class="dot live"></span>Live</span>
-            <span class="legend-item"><span class="dot postcall"></span>Post-call</span>
-            <span class="legend-item"><span class="dot asr"></span>ASR check</span>
-            <span class="legend-item"><span class="dot review"></span>Review or hold</span>
-          </div>
-        </div>
-      </div>
+      </aside>
 
       <div class="graph-viewport" id="graphViewport">
         <div class="graph-space" id="graphSpace">
@@ -1964,7 +1986,20 @@
       const animationRestart = document.getElementById("animationRestart");
       const themeToggle = document.getElementById("themeToggle");
       const resetLayout = document.getElementById("resetLayout");
+      const sidePanel = document.getElementById("sidePanel");
+      const sidePanelToggle = document.getElementById("sidePanelToggle");
       const body = document.body;
+
+      if (sidePanelToggle && sidePanel) {
+        sidePanelToggle.addEventListener("click", () => {
+          const collapsed = sidePanel.classList.toggle("collapsed");
+          sidePanelToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+          sidePanelToggle.setAttribute("aria-label",
+            collapsed ? "Expand control panel" : "Collapse control panel");
+          // arrow: ▶ when collapsed (points into panel — click to expand), ◀ when open (click to collapse)
+          sidePanelToggle.innerHTML = collapsed ? "&#x25C0;" : "&#x25B6;";
+        });
+      }
       const storageKey = "callCenterSpeakerIdentityGraphState.v1";
       const minCanvas = { width: 2400, height: 1600 };
       const roamPadding = 600;
